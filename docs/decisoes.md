@@ -85,3 +85,15 @@ Registro das escolhas do projeto e dos motivos. Uma decisão que mudar ganha uma
 **Os jogos gerados passam pela mesma prévia dos digitados.** Nada é salvo sem confirmação. O sorteio usa `secrets.SystemRandom`, sem semente previsível.
 
 **A comparação é entre jogos já salvos.** Assim ela serve para qualquer origem: foto, texto, arquivo ou gerados. Dois jogos diferentes formam par quando pelo menos metade das dezenas do maior coincide.
+
+## Docker e nginx (versão 0.5.0)
+
+**Docker é opcional.** A instalação direta continua sendo a mais simples para usar só na própria máquina.
+
+**Só o nginx é acessível de fora.** A aplicação não publica porta e só recebe conexões do nginx.
+
+**O acesso pela rede vem ligado e sem senha.** O pedido foi alcançar o sistema de outros endereços da rede. A senha é opcional, definida em um arquivo `.env`, e o registro do nginx avisa quando ela não está em uso. Definir só o usuário ou só a senha impede o início, para o sistema não ficar aberto por engano.
+
+**Sem filtro por endereço de origem no nginx.** Dependendo do sistema, o Docker troca o endereço de quem acessa pelo da rede interna dele, e um filtro daria falsa segurança.
+
+**Os dados ficam em um volume do Docker.** Assim a permissão de escrita funciona igual em Linux e Windows, e a aplicação não roda como administrador dentro do contêiner.

@@ -9,6 +9,12 @@ Cada etapa gera uma versão, um pull request para a branch `dev` e um pacote `.z
 | 3. Leitura de volantes | 0.3.0 | Ler a foto de um ou mais volantes comuns e revisar os jogos lidos | Pronta |
 | 4. Volantes completos e geração | 0.4.0 | Mega da Virada, correção das dezenas em grade, comparação de jogos e geração de jogos | Pronta |
 
+## Versão 0.5.0: Docker com nginx
+
+Melhoria pedida depois das quatro etapas. O sistema pode rodar em contêineres, com o nginx na frente e acesso por outros computadores e celulares da mesma rede. Uma senha é opcional. As instruções estão em [docker.md](docker.md).
+
+O restante do sistema não mudou, e a instalação sem Docker continua valendo.
+
 ## Versão 0.4.0: volantes completos e geração
 
 **O que dá para fazer**

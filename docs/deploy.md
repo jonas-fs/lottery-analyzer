@@ -1,5 +1,7 @@
 # Deploy no servidor
 
+Este guia instala o sistema direto na máquina. Para usar contêineres e acessar de outros computadores da rede, veja [docker.md](docker.md).
+
 O pacote precisa de Python 3.12 ou mais novo e de internet na instalação, para baixar as bibliotecas. Depois disso, só a importação de resultados usa a internet, para acessar `servicebus2.caixa.gov.br`.
 
 ## Segurança
@@ -14,16 +16,16 @@ Não use `--host 0.0.0.0` em um servidor exposto à internet.
 
 ## Linux com systemd
 
-Exemplo para a versão 0.4.0. No Debian e no Ubuntu, instale antes `python3-venv` e `unzip`.
+Exemplo para a versão 0.5.0. No Debian e no Ubuntu, instale antes `python3-venv` e `unzip`.
 
 ```sh
 sudo useradd --system --home /var/lib/lottery-analyzer --shell /usr/sbin/nologin lottery
 sudo mkdir -p /opt/lottery-analyzer
-sudo unzip lottery-analyzer-0.4.0.zip -d /opt/lottery-analyzer
-cd /opt/lottery-analyzer/lottery-analyzer-0.4.0
+sudo unzip lottery-analyzer-0.5.0.zip -d /opt/lottery-analyzer
+cd /opt/lottery-analyzer/lottery-analyzer-0.5.0
 sudo python3 -m venv .venv
 sudo .venv/bin/pip install -r requirements.txt
-sudo ln -sfn /opt/lottery-analyzer/lottery-analyzer-0.4.0 /opt/lottery-analyzer/atual
+sudo ln -sfn /opt/lottery-analyzer/lottery-analyzer-0.5.0 /opt/lottery-analyzer/atual
 sudo cp deploy/lottery-analyzer.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now lottery-analyzer

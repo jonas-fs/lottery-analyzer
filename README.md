@@ -10,8 +10,9 @@ Sistema de análise de resultados, jogos e volantes das loterias da Caixa, come�
 
 - Linux: `./iniciar.sh`
 - Windows: `iniciar.bat`
+- Docker, com acesso pela rede local: `docker compose up -d --build` e [estas instruções](docs/docker.md)
 
-Depois, abra <http://127.0.0.1:8000>.
+Sem Docker, abra <http://127.0.0.1:8000>. Com Docker, abra <http://127.0.0.1:8080>.
 
 ## Documentação
 
@@ -19,5 +20,6 @@ Depois, abra <http://127.0.0.1:8000>.
 - [Decisões tomadas](docs/decisoes.md)
 - [Build, execução e testes](docs/desenvolvimento.md)
 - [Deploy no servidor](docs/deploy.md)
+- [Uso com Docker e nginx](docs/docker.md)
 
 O sistema não prevê sorteios e não comprova apostas. O único comprovante é o bilhete impresso pelo terminal da lotérica.
