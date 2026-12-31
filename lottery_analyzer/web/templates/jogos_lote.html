@@ -15,6 +15,15 @@
 {% else %}
 <p class="aviso">Para conferir, primeiro <a href="/">importe ou cadastre um resultado</a>.</p>
 {% endif %}
+{% if outros %}
+<form method="get" action="/jogos/{{ lote.id }}/comparar">
+  <label for="com">Comparar com outros jogos</label>
+  <div class="linha">
+    <select id="com" name="com">{% for l in outros %}<option value="{{ l.id }}">{{ l.nome }} ({{ ui.origem_lote(l)|lower }}, {{ l.criado_em|momento }})</option>{% endfor %}</select>
+    <button class="secundario">Comparar</button>
+  </div>
+</form>
+{% endif %}
 <h2>Jogos</h2>
 <div class="tabela jogos">
 <table>

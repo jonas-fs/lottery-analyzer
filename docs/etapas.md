@@ -7,7 +7,42 @@ Cada etapa gera uma versão, um pull request para a branch `dev` e um pacote `.z
 | 1. Base e resultados | 0.1.0 | Cadastro manual e importação de resultados pela Caixa | Pronta |
 | 2. Jogos e conferência | 0.2.0 | Digitar, colar ou enviar jogos, ver a prévia e conferir acertos | Pronta |
 | 3. Leitura de volantes | 0.3.0 | Ler a foto de um ou mais volantes comuns e revisar os jogos lidos | Pronta |
-| 4. Volantes completos e geração | 0.4.0 | Mega da Virada, correção sobre a imagem, comparação com jogos digitados e geração de jogos | Próxima |
+| 4. Volantes completos e geração | 0.4.0 | Mega da Virada, correção das dezenas em grade, comparação de jogos e geração de jogos | Pronta |
+
+## Versão 0.4.0: volantes completos e geração
+
+**O que dá para fazer**
+
+- Ler também o volante da Mega da Virada.
+- Corrigir a leitura tocando nas dezenas, em uma grade ao lado da foto, e deixar um jogo de fora.
+- Gerar de 1 a 1.000 jogos aleatórios, com 6 a 20 dezenas, sem repetir os que já estão salvos.
+- Comparar dois conjuntos de jogos salvos, por exemplo os da foto com os digitados. A tela mostra os jogos iguais, os parecidos com as dezenas que diferem e os que só existem de um lado.
+
+**Requisitos atendidos:** RF09 e RF14. Com isso, só o RF15 continua parcial: as regras de cada loteria ficam no banco, mas não há tela para cadastrar outra loteria.
+
+**Medições da leitura (31/12/2026)**
+
+A medição da tinta mudou nesta versão, então os testes da versão 0.3.0 foram refeitos.
+
+| Teste | Resultado |
+|---|---|
+| Foto real com 2 volantes e 5 jogos, e 9 variações com defeitos | Todas as dezenas e cotas corretas |
+| 60 volantes comuns preenchidos por computador, sem defeito ou com 14 tipos de defeito, como desfoque de até 3 pixels | Todos corretos |
+| 4 volantes comuns com desfoque de 4 pixels | 2 corretos e 2 recusados |
+| 48 volantes da Mega da Virada preenchidos por computador, sem defeito ou com 11 tipos de defeito | Todos corretos |
+| 4 volantes da Mega da Virada com desfoque de 2 pixels | 3 corretos e 1 com erro, com aviso |
+| 12 volantes da Mega da Virada muito desfocados ou muito pequenos na foto | Nenhum encontrado |
+| 8 volantes marcados com X, 4 de cada modelo | Todos corretos |
+| 8 volantes marcados só com um risco fino, 4 de cada modelo | Nenhum lido sem aviso |
+| Imagem de um volante vazio da Mega da Virada | Reconhecido, sem nenhuma marca |
+
+**Estes números não são uma taxa de acerto.** Continua havendo só uma foto real de volantes preenchidos, e nenhuma da Mega da Virada. A revisão humana é obrigatória.
+
+**Limitações conhecidas**
+
+- A quantidade de cotas do bolão é mostrada na revisão, mas não é gravada com os jogos.
+- Uma caneta vermelha não é lida com segurança. Quando a célula está bem preenchida, o sistema pede revisão. O volante pede caneta azul ou preta.
+- Uma foto de 2 volantes levou cerca de 5 segundos na máquina de desenvolvimento.
 
 ## Versão 0.3.0: leitura de volantes
 
@@ -37,7 +72,7 @@ O sistema lê os três jogos, a anulação, a quantidade de números, a Surpresi
 
 **Limitações conhecidas**
 
-- Só o volante comum é reconhecido. O da Mega da Virada fica para a etapa 4.
+- Só o volante comum é reconhecido. O da Mega da Virada entrou na versão 0.4.0.
 - Uma marca que cobre até 8% da célula é tratada como célula vazia.
 
 ## Versão 0.2.0: jogos e conferência

@@ -7,3 +7,4 @@
   <span>Página {{ pagina }} de {{ paginas }}</span>
   {% if pagina < paginas %}<a href="{{ base }}p={{ pagina + 1 }}">Próxima</a>{% endif %}
 </nav>{% endif %}{% endmacro %}
+{% macro origem_lote(l) %}{{ {"texto": "Texto", "arquivo": "Arquivo", "imagem": "Foto", "gerado": "Gerado"}[l.origem] }}{% endmacro %}

@@ -3,12 +3,12 @@
 {% block titulo %}Jogos{% endblock %}
 {% block conteudo %}
 <h1>Jogos</h1>
-<p><a class="botao" href="/jogos/novo">Adicionar jogos</a></p>
+<p class="linha"><a class="botao" href="/jogos/novo">Adicionar jogos</a> <a class="botao secundario" href="/jogos/gerar">Gerar jogos</a></p>
 {% if lotes %}
 <div class="tabela">
 <table>
-  <thead><tr><th>Nome</th><th class="num">Jogos</th><th>Salvo em</th></tr></thead>
-  <tbody>{% for l in lotes %}<tr><td><a href="/jogos/{{ l.id }}">{{ l.nome }}</a></td><td class="num">{{ l.quantidade }}</td><td>{{ l.criado_em|momento }}</td></tr>{% endfor %}</tbody>
+  <thead><tr><th>Nome</th><th class="num">Jogos</th><th>Origem</th><th>Salvo em</th></tr></thead>
+  <tbody>{% for l in lotes %}<tr><td><a href="/jogos/{{ l.id }}">{{ l.nome }}</a></td><td class="num">{{ l.quantidade }}</td><td>{{ ui.origem_lote(l) }}</td><td>{{ l.criado_em|momento }}</td></tr>{% endfor %}</tbody>
 </table>
 </div>
 {% else %}

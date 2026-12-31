@@ -9,7 +9,14 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from lottery_analyzer.adaptadores.banco import Concurso
-from lottery_analyzer.dominio.jogos import JogoLido, conferir, interpretar_jogos
+from lottery_analyzer.dominio.jogos import (
+    Divergencia,
+    JogoLido,
+    comparar_jogos,
+    conferir,
+    gerar_jogos,
+    interpretar_jogos,
+)
 from lottery_analyzer.dominio.loteria import RegrasLoteria
 from lottery_analyzer.dominio.resultado import ResultadoInvalido
 from lottery_analyzer.servicos import jogos
@@ -184,3 +191,72 @@ def test_arquivo_e_entradas_vazias(web):
 @pytest.mark.parametrize("caminho", ["/jogos/9", "/jogos/9/conferir?concurso=1"])
 def test_lote_inexistente(web, caminho):
     assert web.get(caminho).status_code == 404
+
+
+@given(st.integers(6, 20), st.integers(1, 30))
+def test_jogos_gerados_sao_validos_e_diferentes(dezenas, quantidade):
+    gerados = gerar_jogos(quantidade, dezenas, MEGA)
+    assert len(set(gerados)) == quantidade
+    for g in gerados:
+        assert len(set(g)) == dezenas and 1 <= min(g) and max(g) <= 60 and list(g) == sorted(g)
+
+
+def test_gerador_evita_salvos_e_reconhece_o_limite():
+    pequena = RegrasLoteria("X", "X", 1, 7, 6, 6, 7, {6: "Sena"}, "")
+    todos = set(gerar_jogos(7, 6, pequena))
+    salvo = min(todos)
+    assert set(gerar_jogos(6, 6, pequena, [salvo])) == todos - {salvo}
+    with pytest.raises(ResultadoInvalido, match="tantos"):
+        gerar_jogos(7, 6, pequena, [salvo])
+
+
+def test_gerador_nao_favorece_dezenas():
+    vezes = [0] * 61
+    for g in gerar_jogos(1000, 6, MEGA) + gerar_jogos(1000, 6, MEGA):
+        for d in g:
+            vezes[d] += 1
+    # Média de 200 e desvio de 13,4: o intervalo tem mais de 7 desvios de cada lado.
+    assert 100 < min(vezes[1:]) and max(vezes[1:]) < 300
+
+
+@pytest.mark.parametrize(("quantidade", "dezenas"), [(0, 6), (1001, 6), (1, 5), (1, 21)])
+def test_gerador_recusa_fora_dos_limites(quantidade, dezenas):
+    with pytest.raises(ResultadoInvalido):
+        gerar_jogos(quantidade, dezenas, MEGA)
+
+
+def test_comparacao():
+    igual, a, b = (1, 2, 3, 4, 5, 6), (10, 20, 30, 40, 50, 60), (10, 20, 30, 40, 50, 59)
+    so_a, so_b = (7, 8, 9, 11, 12, 13), (21, 22, 23, 24, 25, 26)
+    c = comparar_jogos([a, igual, so_a, igual], [igual, so_b, b])
+    assert c.iguais == 1
+    assert c.divergencias == [
+        Divergencia(a, b),
+        Divergencia(igual, None),
+        Divergencia(so_a, None),
+        Divergencia(None, so_b),
+    ]
+    assert (c.divergencias[0].so_em_a, c.divergencias[0].so_em_b) == ([60], [59])
+
+
+@given(st.lists(jogo.map(sorted).map(tuple), max_size=12), st.randoms())
+def test_ordem_nao_cria_divergencia(lista, sorte):
+    outra = lista[:]
+    sorte.shuffle(outra)
+    assert comparar_jogos(lista, outra).divergencias == []
+
+
+def test_gerar_salvar_e_comparar(web):
+    assert 'value="6"' in web.get("/jogos/gerar").text
+    previa = web.post("/jogos/gerar", data={"dezenas": "8", "quantidade": "3", "evitar": "1"})
+    assert "3 jogos válidos" in previa.text and "não prevê" in previa.text
+    assert web.post("/jogos/salvar", data=campos(previa.text)).url.path == "/jogos/1"
+    texto = campos(previa.text)["texto"].strip().split("\r\n")
+    outra = web.post("/jogos/previa", data={"texto": "\n".join([*texto[:2], "1 2 3 4 5 6"])})
+    web.post("/jogos/salvar", data=campos(outra.text))
+    assert "Comparar com" in web.get("/jogos/1").text
+    assert "2 jogos iguais" in web.get("/jogos/1/comparar?com=2").text
+    assert "mesmos jogos" in web.get("/jogos/1/comparar?com=1").text
+    assert web.get("/jogos/1/comparar?com=9").status_code == 404
+    ruim = web.post("/jogos/gerar", data={"dezenas": "x", "quantidade": "3"})
+    assert ruim.status_code == 422

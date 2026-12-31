@@ -40,7 +40,7 @@ def criar_rotas_volantes(SessaoDep, pagina, loteria_padrao) -> APIRouter:
             request,
             "volantes_leitura.html",
             volantes=[(v, b64encode(v.imagem).decode()) for v in lidos],
-            texto=volantes.texto_dos_jogos(lidos),
+            regras=loteria_padrao(sessao),
         )
 
     return rotas

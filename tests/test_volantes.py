@@ -1,14 +1,14 @@
+import re
 from types import SimpleNamespace
 
 import cv2
 import numpy as np
 import pytest
-from sintetico import fotografar, marcar, preencher, volante_vazio
+from sintetico import fotografar, marcar, modelo, preencher, volante_vazio
 
 from lottery_analyzer.dominio.volante import CampoMedido, interpretar_volante
-from lottery_analyzer.servicos.volantes import ler_foto, texto_dos_jogos
+from lottery_analyzer.servicos.volantes import ler_foto
 from lottery_analyzer.visao.leitor import FotoInvalida, abrir_foto
-from lottery_analyzer.visao.modelo import carregar_modelos
 
 LIMITES = SimpleNamespace(min_dezenas_jogo=6, max_dezenas_volante=15)
 JOGOS = [[1, 10, 28, 33, 51, 60], [7, 14, 23, 29, 48, 53], [5, 6, 15, 16, 45, 46]]
@@ -18,7 +18,7 @@ def medir(**marcas):
     """Campos vazios e nítidos, com a tinta indicada em `campo={valor: tinta}`."""
     return {
         nome: CampoMedido({v: 0.0 for v in campo.valores} | marcas.get(nome, {}), 0.9)
-        for nome, campo in carregar_modelos()[0].campos.items()
+        for nome, campo in modelo().campos.items()
     }
 
 
@@ -33,13 +33,15 @@ def test_volante_completo():
     leitura = interpretar(
         jogo_1=SEIS, jogo_3=SEIS, quantidade={6: 1}, cotas_dezena={1: 1}, cotas_unidade={2: 1}
     )
-    assert [j.indice for j in leitura.jogos] == [1, 3]
+    assert [j.indice for j in leitura.validos] == [1, 3]
+    assert leitura.jogos[1].vazio
     assert (leitura.quantidade, leitura.cotas, leitura.precisa_revisao) == (6, 12, False)
 
 
 def test_volante_vazio():
     leitura = interpretar()
-    assert (leitura.jogos, leitura.cotas, leitura.precisa_revisao) == ([], None, False)
+    assert (leitura.validos, leitura.cotas, leitura.precisa_revisao) == ([], None, False)
+    assert all(j.vazio for j in leitura.jogos)
 
 
 def test_jogo_anulado_nao_e_valido():
@@ -102,7 +104,7 @@ def test_todos_os_campos_e_marca_fraca():
     leitura = lido.leitura
     assert (leitura.cotas, leitura.surpresinha, leitura.teimosinha) == (99, 7, 8)
     assert leitura.jogos[0].duvidosas == [40]
-    assert texto_dos_jogos([lido]) == "01 10 28 33 51 60"
+    assert [j.dezenas for j in leitura.validos] == JOGOS[:1]
 
 
 def test_dois_volantes_na_ordem_da_foto():
@@ -150,10 +152,12 @@ def test_da_foto_aos_jogos_salvos(web):
     foto = fotografar(preencher(JOGOS, sorte, 6), sorte)
     resposta = web.post("/volantes", files={"foto": ("v.jpg", foto, "image/jpeg")})
     assert resposta.status_code == 200
-    assert "01 10 28 33 51 60\n07 14 23" in resposta.text
+    marcadas = re.findall(r'name="dezena" value="(\S+)" checked', resposta.text)
+    assert marcadas == [f"1-{i}-{d}" for i, jogo in enumerate(JOGOS, 1) for d in jogo]
     assert "img-src 'self' data:" in resposta.headers["content-security-policy"]
-    texto = "\n".join(" ".join(map(str, j)) for j in JOGOS)
-    previa = web.post("/jogos/previa", data={"texto": texto, "origem": "imagem"})
+    corrigidas = ["1-1-2" if m == "1-1-1" else m for m in marcadas]
+    previa = web.post("/jogos/do-volante", data={"dezena": corrigidas, "incluir": ["1-1", "1-2"]})
+    assert "02 10 28 33 51 60\n07 14 23 29 48 53<" in previa.text
     assert 'name="origem" value="imagem"' in previa.text
 
 
@@ -167,4 +171,22 @@ def test_envio_invalido(web):
 
 def test_modelo_vazio_nao_tem_marcas():
     [lido] = ler_foto(cv2.imencode(".png", volante_vazio())[1].tobytes(), LIMITES)
-    assert lido.leitura.jogos == [] and not lido.leitura.precisa_revisao
+    assert lido.leitura.validos == [] and not lido.leitura.precisa_revisao
+
+
+def test_grade_vazia_ou_adulterada(web):
+    assert web.post("/jogos/do-volante", data={"incluir": "1-1"}).status_code == 422
+    dados = {"incluir": "1-1", "dezena": ["1-1-x"]}
+    assert web.post("/jogos/do-volante", data=dados).status_code == 422
+
+
+@pytest.mark.parametrize("defeitos", [{}, {"giro": 30, "perspectiva": 0.05, "borrao": 1.5}])
+def test_mega_da_virada(defeitos):
+    sorte = np.random.default_rng(11)
+    codigo = "mega-da-virada"
+    imagem = preencher(JOGOS, sorte, 6, codigo=codigo)
+    marcar(imagem, "cota_limite", 100, sorte=sorte, codigo=codigo)
+    [lido] = ler_foto(fotografar(imagem, sorte, **defeitos), LIMITES)
+    assert lido.modelo == "Mega da Virada"
+    assert [j.dezenas for j in lido.leitura.jogos] == JOGOS
+    assert (lido.leitura.cotas, lido.leitura.precisa_revisao) == (100, False)

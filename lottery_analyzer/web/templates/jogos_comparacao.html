@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% import "_dezenas.html" as ui %}
+{% block titulo %}Comparação{% endblock %}
+{% macro lado(jogo, so_aqui) %}{% if jogo %}{{ ui.jogo(jogo, so_aqui) }}{% else %}Não há{% endif %}{% endmacro %}
+{% block conteudo %}
+{% set n = comparacao.divergencias|length %}
+<h1>Comparação de jogos</h1>
+<p>{{ comparacao.iguais }} {{ "jogo igual" if comparacao.iguais == 1 else "jogos iguais" }} e {{ n }} {{ "divergência" if n == 1 else "divergências" }} entre <a href="/jogos/{{ a.id }}">{{ a.nome }}</a> ({{ ui.origem_lote(a)|lower }}) e <a href="/jogos/{{ b.id }}">{{ b.nome }}</a> ({{ ui.origem_lote(b)|lower }}).</p>
+{% if n %}
+<p>As dezenas em destaque só aparecem de um lado.</p>
+<div class="tabela jogos">
+<table>
+  <thead><tr><th>{{ a.nome }}</th><th>{{ b.nome }}</th></tr></thead>
+  <tbody>{% for d in comparacao.divergencias %}<tr><td data-rotulo="{{ a.nome }}">{{ lado(d.a, d.so_em_a) }}</td><td data-rotulo="{{ b.nome }}">{{ lado(d.b, d.so_em_b) }}</td></tr>{% endfor %}</tbody>
+</table>
+</div>
+{% else %}
+<p class="aviso">As duas listas têm os mesmos jogos.</p>
+{% endif %}
+{% endblock %}

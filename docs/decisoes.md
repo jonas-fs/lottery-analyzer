@@ -69,3 +69,19 @@ Registro das escolhas do projeto e dos motivos. Uma decisão que mudar ganha uma
 **Cada modelo de volante é uma pasta.** `lottery_analyzer/visao/modelos/` guarda a imagem de referência e as posições das células.
 
 **A foto real preenchida não está no repositório.** O repositório é público, e a foto mostra jogos do dono. Os testes usam volantes preenchidos por computador.
+
+## Técnicas da etapa 4
+
+**A tinta é medida no canal vermelho da foto.** O texto impresso em vermelho quase some nesse canal, e a caneta azul ou preta continua escura. No volante da Mega da Virada, de impressão mais forte, a medida em tons de cinza confundia os números impressos com marcas fracas. O que resta do impresso é descontado, com a medida da mesma célula no volante vazio.
+
+**O alinhamento é feito em duas passagens.** O volante repete textos, como os três quadros iguais, e isso confunde a busca na foto inteira. Na segunda passagem, cada ponto só é comparado com os que estão perto dele no modelo.
+
+**Os dois modelos disputam cada volante.** Os quadros de jogo são quase iguais no volante comum e no da Mega da Virada. Vale o modelo mais parecido no volante inteiro.
+
+**O modelo da Mega da Virada usa só a área de preenchimento.** A imagem veio da internet e o repositório é público, então a parte com a arte promocional ficou de fora. Uma foto própria do volante vazio pode substituí-la.
+
+**A correção é uma grade de caixas de seleção.** Funciona sem JavaScript, no teclado e no celular.
+
+**Os jogos gerados passam pela mesma prévia dos digitados.** Nada é salvo sem confirmação. O sorteio usa `secrets.SystemRandom`, sem semente previsível.
+
+**A comparação é entre jogos já salvos.** Assim ela serve para qualquer origem: foto, texto, arquivo ou gerados. Dois jogos diferentes formam par quando pelo menos metade das dezenas do maior coincide.
