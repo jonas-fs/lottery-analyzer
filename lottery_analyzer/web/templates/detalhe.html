@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% import "_dezenas.html" as ui %}
+{% block titulo %}{{ ui.titulo(c) }}{% endblock %}
+{% block conteudo %}
+<h1>{{ ui.titulo(c) }}</h1>
+{% if substituto %}<p class="aviso alerta">Esta versão foi substituída. <a href="/resultados/{{ substituto.id }}">Ver a versão seguinte</a></p>{% endif %}
+<p>{{ c.loteria.nome }}, {{ c.data|data }}</p>
+{{ ui.bolas(c.dezenas) }}
+<dl>
+  {% if c.dezenas_ordem_sorteio %}<dt>Ordem do sorteio</dt><dd>{% for d in c.dezenas_ordem_sorteio %}{{ "%02d"|format(d) }} {% endfor %}</dd>{% endif %}
+  <dt>Origem</dt><dd>{{ ui.origem(c) }}, versão {{ c.versao }}, salvo em {{ c.criado_em|momento }}</dd>
+  {% if c.origem == "api" %}
+  <dt>Acumulou</dt><dd>{{ "não informado" if c.acumulado is none else ("Sim" if c.acumulado else "Não") }}</dd>
+  <dt>Arrecadação</dt><dd>{{ c.arrecadado_centavos|reais }}</dd>
+  <dt>Acumulado para o próximo</dt><dd>{{ c.acumulado_proximo_centavos|reais }}</dd>
+  <dt>Estimativa do próximo prêmio</dt><dd>{{ c.estimado_proximo_centavos|reais }}</dd>
+  {% endif %}
+</dl>
+{% if c.rateio %}
+<h2>Premiação</h2>
+<div class="tabela">
+<table>
+  <thead><tr><th>Faixa</th><th class="num">Ganhadores</th><th class="num">Prêmio por ganhador</th></tr></thead>
+  <tbody>{% for f in c.rateio %}<tr><td>{{ f.descricao }}</td><td class="num">{{ "{:,}".format(f.ganhadores).replace(",", ".") }}</td><td class="num">{{ f.premio_centavos|reais }}</td></tr>{% endfor %}</tbody>
+</table>
+</div>
+{% elif c.origem == "api" %}
+<p>A Caixa ainda não informou a premiação.</p>
+{% endif %}
+{% if c.vigente %}
+<div class="linha">
+  {% if c.numero %}
+  <form method="post" action="/resultados/importar">
+    <input type="hidden" name="numero" value="{{ c.numero }}">
+    <input type="hidden" name="atualizar" value="1">
+    <button>{{ "Atualizar pela Caixa" if c.origem == "api" else "Completar pela Caixa" }}</button>
+  </form>
+  {% endif %}
+  {% if c.origem == "manual" %}<a class="botao secundario" href="/resultados/{{ c.id }}/corrigir">Corrigir</a>{% endif %}
+</div>
+{% endif %}
+{% if historico %}
+<h2>Versões anteriores</h2>
+<ul>{% for v in historico %}<li><a href="/resultados/{{ v.id }}">Versão {{ v.versao }}</a> ({{ ui.origem(v) }}, {{ v.criado_em|momento }}): {% for d in v.dezenas %}{{ "%02d"|format(d) }} {% endfor %}</li>{% endfor %}</ul>
+{% endif %}
+{% endblock %}

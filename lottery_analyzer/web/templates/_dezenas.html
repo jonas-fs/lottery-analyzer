@@ -1,0 +1,3 @@
+{% macro bolas(dezenas) %}<ul class="dezenas" aria-label="Dezenas">{% for d in dezenas %}<li>{{ "%02d"|format(d) }}</li>{% endfor %}</ul>{% endmacro %}
+{% macro origem(c) %}{{ "Caixa" if c.origem == "api" else "Manual" }}{% endmacro %}
+{% macro titulo(c) %}{{ "Concurso %d"|format(c.numero) if c.numero else "Resultado sem número" }}{% endmacro %}

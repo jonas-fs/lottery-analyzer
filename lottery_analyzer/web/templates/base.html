@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Resultados{% endblock %} · Lottery Analyzer</title>
+  <link rel="icon" href="/static/icone.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/estilo.css?v={{ versao }}">
+</head>
+<body>
+  <header>
+    <a class="marca" href="/">Lottery Analyzer</a>
+    <nav aria-label="Principal">
+      <a href="/">Resultados</a>
+      <a href="/configuracoes">Configurações</a>
+    </nav>
+  </header>
+  <main>
+    {% if aviso %}<p class="aviso {{ aviso[0] }}" role="status">{{ aviso[1] }}</p>{% endif %}
+    {% if erro %}<p class="aviso erro" role="alert">{{ erro }}</p>{% endif %}
+    {% block conteudo %}{% endblock %}
+  </main>
+  <footer>Versão {{ versao }}</footer>
+</body>
+</html>

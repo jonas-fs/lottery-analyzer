@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block titulo %}Configurações{% endblock %}
+{% block conteudo %}
+<h1>Configurações</h1>
+<form method="post" class="coluna">
+  {% for p in parametros %}
+  <label for="{{ p.chave }}">{{ p.rotulo }}</label>
+  <input id="{{ p.chave }}" name="{{ p.chave }}" type="number" min="{{ p.minimo }}" max="{{ p.maximo }}" required value="{{ valores[p.chave] }}">
+  {% endfor %}
+  <div class="linha"><button>Salvar</button></div>
+</form>
+<h2>Regras da {{ loteria.nome }}</h2>
+<dl>
+  <dt>Dezenas</dt><dd>{{ "%02d"|format(loteria.menor_dezena) }} a {{ loteria.maior_dezena }}, com {{ loteria.dezenas_sorteadas }} sorteadas</dd>
+  <dt>Dezenas por jogo</dt><dd>{{ loteria.min_dezenas_jogo }} a {{ loteria.max_dezenas_jogo }} (até {{ loteria.max_dezenas_volante }} no volante de papel)</dd>
+  <dt>Endereço da API</dt><dd class="quebra">{{ loteria.url_api }}</dd>
+</dl>
+{% endblock %}
