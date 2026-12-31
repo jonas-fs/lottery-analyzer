@@ -1,0 +1,5 @@
+-r requirements.txt
+hypothesis
+pytest
+pytest-cov
+ruff

@@ -1,0 +1,20 @@
+# Copie para /etc/systemd/system/ e siga docs/deploy.md.
+[Unit]
+Description=Lottery Analyzer
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=lottery
+WorkingDirectory=/opt/lottery-analyzer/atual
+ExecStart=/opt/lottery-analyzer/atual/.venv/bin/python -m lottery_analyzer --dados /var/lib/lottery-analyzer --host 127.0.0.1 --porta 8000
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+StateDirectory=lottery-analyzer
+Environment=PYTHONDONTWRITEBYTECODE=1
+
+[Install]
+WantedBy=multi-user.target

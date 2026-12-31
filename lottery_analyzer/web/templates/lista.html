@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% import "_dezenas.html" as ui %}
+{% block conteudo %}
+<h1>Resultados da {{ loteria.nome }}</h1>
+<section class="acoes">
+  <form method="post" action="/resultados/importar">
+    <label for="numero">Número do concurso</label>
+    <div class="linha">
+      <input id="numero" name="numero" inputmode="numeric" maxlength="6" value="{{ numero or '' }}" aria-describedby="ajuda-numero">
+      <button>Importar da Caixa</button>
+    </div>
+    <p class="ajuda" id="ajuda-numero">Deixe em branco para buscar o último concurso.</p>
+  </form>
+  <a class="botao secundario" href="/resultados/novo">Cadastrar manualmente</a>
+</section>
+{% if itens %}
+<div class="tabela resultados">
+<table>
+  <thead><tr><th>Concurso</th><th>Data</th><th>Dezenas</th><th>Origem</th></tr></thead>
+  <tbody>
+  {% for c in itens %}
+    <tr>
+      <td><a href="/resultados/{{ c.id }}">{{ c.numero or "Sem número" }}</a></td>
+      <td>{{ c.data|data }}</td>
+      <td>{{ ui.bolas(c.dezenas) }}</td>
+      <td>{{ ui.origem(c) }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% elif total %}
+<p class="vazio">Esta página não existe. <a href="/">Voltar ao início</a></p>
+{% else %}
+<p class="vazio">Nenhum resultado cadastrado ainda.</p>
+{% endif %}
+{% if paginas > 1 %}
+<nav class="paginas" aria-label="Páginas">
+  {% if pagina > 1 %}<a href="/?p={{ pagina - 1 }}">Anterior</a>{% endif %}
+  <span>Página {{ pagina }} de {{ paginas }}</span>
+  {% if pagina < paginas %}<a href="/?p={{ pagina + 1 }}">Próxima</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,52 @@
+:root {
+  color-scheme: light dark;
+  --fundo: light-dark(#f7f8f6, #141816);
+  --painel: light-dark(#fff, #1d2320);
+  --texto: light-dark(#1b211e, #e8ece9);
+  --suave: light-dark(#57615b, #a5b0aa);
+  --borda: light-dark(#cfd6d1, #3a443e);
+  --verde: light-dark(#176b45, #7fd3a8);
+  --sobre-verde: light-dark(#fff, #10251a);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fundo); color: var(--texto); font: 1rem/1.5 system-ui, sans-serif; }
+header, main, footer { max-width: 60rem; margin: 0 auto; padding: 1rem; }
+header { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; align-items: baseline; border-bottom: 1px solid var(--borda); }
+header nav { display: flex; gap: 1rem; }
+.marca { font-weight: 700; color: var(--texto); text-decoration: none; }
+footer { color: var(--suave); font-size: .875rem; }
+a { color: var(--verde); }
+h1 { font-size: 1.6rem; line-height: 1.2; margin: 1rem 0; }
+h2 { font-size: 1.15rem; margin: 2rem 0 .5rem; }
+label { font-weight: 600; }
+input { font: inherit; padding: .5rem .6rem; border: 1px solid var(--borda); border-radius: 6px; background: var(--painel); color: inherit; max-width: 100%; }
+button, .botao { font: inherit; font-weight: 600; padding: .5rem 1rem; border: 1px solid var(--verde); border-radius: 6px; background: var(--verde); color: var(--sobre-verde); cursor: pointer; text-decoration: none; display: inline-block; }
+.secundario { background: transparent; color: var(--verde); }
+:focus-visible { outline: 3px solid var(--verde); outline-offset: 2px; }
+.ajuda { margin: .25rem 0 0; color: var(--suave); font-size: .875rem; }
+.acoes { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+.linha { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-top: .25rem; }
+.coluna { display: grid; gap: .25rem; max-width: 26rem; }
+.coluna label:not(:first-child), .coluna .linha { margin-top: 1rem; }
+.aviso { padding: .75rem 1rem; border: 1px solid var(--verde); border-radius: 6px; background: var(--painel); }
+.alerta { border-color: light-dark(#a86400, #f0b357); }
+.erro { border-color: light-dark(#b3261e, #ff9a92); color: light-dark(#b3261e, #ff9a92); }
+.vazio { padding: 2rem 0; color: var(--suave); }
+.tabela { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: .6rem .5rem; border-bottom: 1px solid var(--borda); white-space: nowrap; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.dezenas { display: flex; gap: .35rem; list-style: none; margin: 0; padding: 0; }
+.dezenas li { width: 2.1rem; height: 2.1rem; border-radius: 50%; display: grid; place-items: center; background: var(--verde); color: var(--sobre-verde); font-weight: 600; font-size: .9rem; font-variant-numeric: tabular-nums; }
+dl { display: grid; grid-template-columns: minmax(8rem, max-content) 1fr; gap: .4rem 1.5rem; margin: 1.25rem 0; }
+dt { color: var(--suave); }
+dd { margin: 0; }
+.quebra { overflow-wrap: anywhere; }
+.paginas { display: flex; gap: 1rem; margin-top: 1rem; }
+.tabela + .linha { margin-top: 1.25rem; }
+@media (max-width: 30rem) {
+  .resultados th:last-child, .resultados td:last-child { display: none; }
+  .resultados th, .resultados td { padding-inline: .2rem; }
+  .resultados .dezenas { gap: .15rem; }
+  .resultados .dezenas li { width: 1.65rem; height: 1.65rem; font-size: .8rem; }
+}
