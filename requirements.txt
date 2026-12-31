@@ -37,6 +37,12 @@ markupsafe==3.0.4
     # via
     #   jinja2
     #   mako
+numpy==2.6.0
+    # via
+    #   -r requirements.in
+    #   opencv-python-headless
+opencv-python-headless==5.1.0.95
+    # via -r requirements.in
 opentelemetry-api==1.46.2
     # via fastapi
 pydantic==2.14.4

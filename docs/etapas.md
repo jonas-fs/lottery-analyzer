@@ -6,8 +6,39 @@ Cada etapa gera uma versão, um pull request para a branch `dev` e um pacote `.z
 |---|---|---|---|
 | 1. Base e resultados | 0.1.0 | Cadastro manual e importação de resultados pela Caixa | Pronta |
 | 2. Jogos e conferência | 0.2.0 | Digitar, colar ou enviar jogos, ver a prévia e conferir acertos | Pronta |
-| 3. Leitura de volantes | 0.3.0 | Medir e calibrar a leitura com as fotos disponíveis | Próxima |
-| 4. Volantes completos e geração | 0.4.0 | Vários volantes por foto, bolão, revisão, comparação e geração de jogos | Planejada |
+| 3. Leitura de volantes | 0.3.0 | Ler a foto de um ou mais volantes comuns e revisar os jogos lidos | Pronta |
+| 4. Volantes completos e geração | 0.4.0 | Mega da Virada, correção sobre a imagem, comparação com jogos digitados e geração de jogos | Próxima |
+
+## Versão 0.3.0: leitura de volantes
+
+**O que dá para fazer**
+
+- Enviar uma foto com um ou mais volantes comuns da Mega-Sena, em qualquer posição.
+- Comparar os jogos lidos com a imagem de cada volante, com as marcas em destaque.
+- Corrigir os jogos em texto e seguir para a prévia e a gravação da etapa 2.
+
+O sistema lê os três jogos, a anulação, a quantidade de números, a Surpresinha, a Teimosinha e as cotas do bolão. Ele avisa quando uma marca é fraca, a contagem não bate, os campos se contradizem ou parte do volante está cortada.
+
+**Requisitos atendidos:** RF10, RF11, RF12 e RF13. A quantidade de cotas é mostrada na revisão, mas ainda não é gravada com os jogos.
+
+**Medições (31/12/2026)**
+
+| Teste | Resultado |
+|---|---|
+| Foto real com 2 volantes e 5 jogos | Todas as dezenas e cotas corretas |
+| A mesma foto reduzida até 40%, desfocada, escurecida, girada e com ruído | Todas as dezenas e cotas corretas nas 9 variações |
+| 60 volantes preenchidos por computador, sem defeito ou com 14 tipos de defeito, como desfoque de até 3 pixels | Todos corretos |
+| 4 volantes com desfoque de 4 pixels | 3 recusados e 1 correto, com aviso |
+| 4 volantes marcados com X | Todos corretos |
+| 4 volantes marcados só com um risco fino | Nenhum lido sem aviso |
+| Volante da Mega da Virada | Recusado, por ser outro modelo |
+
+**Estes números não são uma taxa de acerto.** Só há uma foto real de volantes preenchidos, com uma caneta e uma câmera. Os volantes de computador usam a mesma imagem do modelo, o que facilita a leitura. Por isso a revisão humana continua obrigatória. Novas fotos servem para recalibrar os limites em `dominio/volante.py`.
+
+**Limitações conhecidas**
+
+- Só o volante comum é reconhecido. O da Mega da Virada fica para a etapa 4.
+- Uma marca que cobre até 8% da célula é tratada como célula vazia.
 
 ## Versão 0.2.0: jogos e conferência
 

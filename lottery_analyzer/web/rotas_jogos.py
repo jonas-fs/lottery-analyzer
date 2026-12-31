@@ -69,7 +69,7 @@ def criar_rotas(SessaoDep, pagina, ir_para, loteria_padrao) -> APIRouter:
         sessao: SessaoDep,
         texto: Texto = "",
         nome: Nome = "",
-        origem: Annotated[str, Form(pattern="^(texto|arquivo)$")] = "texto",
+        origem: Annotated[str, Form(pattern="^(texto|arquivo|imagem)$")] = "texto",
         arquivo: Annotated[UploadFile | None, File()] = None,
     ):
         loteria = loteria_padrao(sessao)
@@ -100,7 +100,7 @@ def criar_rotas(SessaoDep, pagina, ir_para, loteria_padrao) -> APIRouter:
         sessao: SessaoDep,
         texto: Texto = "",
         nome: Nome = "",
-        origem: Annotated[str, Form(pattern="^(texto|arquivo)$")] = "texto",
+        origem: Annotated[str, Form(pattern="^(texto|arquivo|imagem)$")] = "texto",
         assinatura: Annotated[str, Form(max_length=64)] = "",
     ):
         loteria = loteria_padrao(sessao)

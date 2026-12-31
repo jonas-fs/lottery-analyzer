@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% import "_dezenas.html" as ui %}
+{% block titulo %}Conferir leitura{% endblock %}
+{% block conteudo %}
+<h1>Confira a leitura</h1>
+<p>Compare cada jogo com a imagem. Em verde estão as marcas lidas; em laranja, as duvidosas, que não entraram nos jogos. Nada foi salvo ainda.</p>
+{% for v, imagem in volantes %}
+<h2>Volante {{ loop.index }}{% if v.leitura %}: {{ v.modelo }}{% endif %}</h2>
+<div class="volante">
+  <img src="data:image/jpeg;base64,{{ imagem }}" alt="Volante {{ loop.index }} com as marcas lidas em destaque">
+  <div>
+  {% if not v.leitura %}
+    <p class="aviso erro">Este volante não corresponde ao modelo comum da Mega-Sena, ou a foto está desfocada. Ele não foi lido.</p>
+  {% else %}
+    {% for a in v.leitura.avisos %}<p class="aviso alerta">{{ a }}</p>{% endfor %}
+    {% for j in v.leitura.jogos %}
+    <h3>Jogo {{ j.indice }}{% if j.anulado %} (anulado, não será incluído){% endif %}</h3>
+    {{ ui.jogo(j.dezenas) }}
+    {% for a in j.avisos %}<p class="aviso alerta">{{ a }}</p>{% endfor %}
+    {% else %}<p>Nenhuma dezena marcada.</p>{% endfor %}
+    <dl>
+      <dt>Números por jogo</dt><dd>{{ v.leitura.quantidade or "não marcado" }}</dd>
+      <dt>Bolão</dt><dd>{{ "%d cotas"|format(v.leitura.cotas) if v.leitura.cotas else "não marcado" }}</dd>
+      {% if v.leitura.surpresinha %}<dt>Surpresinha</dt><dd>{{ v.leitura.surpresinha }}</dd>{% endif %}
+      {% if v.leitura.teimosinha %}<dt>Teimosinha</dt><dd>{{ v.leitura.teimosinha }} concursos</dd>{% endif %}
+    </dl>
+  {% endif %}
+  </div>
+</div>
+{% endfor %}
+<form method="post" action="/jogos/previa" class="coluna larga">
+  <label for="texto">Jogos lidos</label>
+  <textarea id="texto" name="texto" spellcheck="false" aria-describedby="ajuda-texto">
+{{ texto }}</textarea>
+  <p class="ajuda" id="ajuda-texto">Corrija aqui o que for preciso, um jogo por linha.</p>
+  <label for="nome">Nome (opcional)</label>
+  <input id="nome" name="nome" maxlength="80">
+  <input type="hidden" name="origem" value="imagem">
+  <div class="linha"><button>Ver prévia</button> <a href="/volantes">Ler outra foto</a></div>
+</form>
+{% endblock %}

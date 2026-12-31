@@ -2,7 +2,7 @@
 
 Sistema de análise de resultados, jogos e volantes das loterias da Caixa, começando pela Mega-Sena.
 
-É um monolito em Python 3.12 com FastAPI, SQLite e páginas geradas no servidor com Jinja2. Roda em Linux e Windows, sem serviços externos obrigatórios. A leitura de volantes, em uma etapa futura, usará OpenCV.
+É um monolito em Python 3.12 com FastAPI, SQLite e páginas geradas no servidor com Jinja2. Roda em Linux e Windows, sem serviços externos obrigatórios. A leitura de volantes por foto usa OpenCV.
 
 ## Como iniciar
 

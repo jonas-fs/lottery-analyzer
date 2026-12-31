@@ -53,3 +53,19 @@ Registro das escolhas do projeto e dos motivos. Uma decisão que mudar ganha uma
 **Jogos repetidos são aceitos, com aviso.** Apostar o mesmo jogo duas vezes é válido.
 
 **A contagem de apostas premiadas usa a fórmula da especificação.** Os testes a comparam com a contagem uma a uma.
+
+## Técnicas da etapa 3
+
+**Localização pelo desenho do volante, não pela borda do papel.** O sistema procura na foto os pontos do modelo vazio (SIFT). Assim funciona com o volante girado e com vários volantes na mesma foto, sem depender do fundo.
+
+**Correção do papel curvo.** Só com a perspectiva, as colunas da direita ficavam até 14 pixels fora do lugar. O sistema compara pequenos blocos do texto impresso e corrige a imagem inteira por uma superfície suave.
+
+**A caneta não atrapalha o alinhamento.** As marcas são apagadas antes da comparação com o modelo.
+
+**Limites da marca.** Com 35% ou mais da célula coberta, é marca. Entre 8% e 35%, é duvidosa, fica fora do jogo e gera aviso. O limite inferior era de 12% na especificação da leitura. As células vazias mediram no máximo 2% na foto real, então foi possível pedir revisão mais cedo.
+
+**A foto não é gravada.** Ela é lida e descartada, o que dispensa a política de retenção prevista. Se for preciso guardar fotos no futuro, a política volta à pauta.
+
+**Cada modelo de volante é uma pasta.** `lottery_analyzer/visao/modelos/` guarda a imagem de referência e as posições das células.
+
+**A foto real preenchida não está no repositório.** O repositório é público, e a foto mostra jogos do dono. Os testes usam volantes preenchidos por computador.

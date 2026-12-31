@@ -51,9 +51,15 @@ select { font: inherit; padding: .5rem .6rem; border: 1px solid var(--borda); bo
 .resumo { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; margin: 1.25rem 0; }
 .resumo div { display: flex; flex-direction: column-reverse; }
 .resumo dd { font-size: 1.6rem; font-weight: 700; line-height: 1.2; }
+.volante { display: grid; grid-template-columns: minmax(0, 22rem) 1fr; gap: 1.5rem; align-items: start; margin: 1rem 0 2rem; }
+.volante img { width: 100%; height: auto; border: 1px solid var(--borda); border-radius: 6px; }
+.volante h3 { font-size: 1rem; margin: 1rem 0 .35rem; }
 .quebra { overflow-wrap: anywhere; }
 .paginas { display: flex; gap: 1rem; margin-top: 1rem; }
 .tabela + .linha, .tabela + form { margin-top: 1.25rem; }
+@media (max-width: 45rem) {
+  .volante { grid-template-columns: 1fr; }
+}
 @media (max-width: 30rem) {
   .resultados th:last-child, .resultados td:last-child { display: none; }
   .resultados th, .resultados td { padding-inline: .2rem; }
