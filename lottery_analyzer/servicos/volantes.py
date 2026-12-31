@@ -14,7 +14,8 @@ from ..dominio.volante import (
     interpretar_volante,
     reconhecido,
 )
-from ..visao.leitor import MEIA_CELULA, VolanteLocalizado, abrir_foto, localizar_volantes
+from ..visao.leitor import VolanteLocalizado, abrir_foto, localizar_volantes
+from ..visao.modelo import MEIA_CELULA
 
 MAXIMO_BYTES_FOTO = 20_000_000
 VERDE = (60, 150, 0)
@@ -66,14 +67,3 @@ def _destacar(volante: VolanteLocalizado) -> np.ndarray:
 def _jpeg(imagem: np.ndarray) -> bytes:
     _, dados = cv2.imencode(".jpg", imagem, [cv2.IMWRITE_JPEG_QUALITY, 80])
     return dados.tobytes()
-
-
-def texto_dos_jogos(volantes: list[VolanteLido]) -> str:
-    """Um jogo por linha, no formato da entrada de jogos."""
-    return "\n".join(
-        " ".join(f"{d:02d}" for d in jogo.dezenas)
-        for volante in volantes
-        if volante.leitura
-        for jogo in volante.leitura.validos
-        if jogo.dezenas
-    )

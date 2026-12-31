@@ -8,6 +8,8 @@ TINTA_MARCADA = 0.35
 TINTA_VAZIA = 0.08
 # Abaixo desta semelhança com o volante vazio, a área não foi lida com segurança.
 SEMELHANCA_MINIMA = 0.4
+# Os campos pequenos têm pouco texto para comparar, então o limite é menor.
+SEMELHANCA_MINIMA_CAMPO = 0.25
 
 
 @dataclass(frozen=True)
@@ -33,6 +35,11 @@ class JogoVolante:
     anulado: bool
     avisos: list[str] = field(default_factory=list)
 
+    @property
+    def vazio(self) -> bool:
+        """Sem nenhuma marca: um jogo que a pessoa não fez."""
+        return not (self.dezenas or self.duvidosas or self.avisos)
+
 
 @dataclass
 class LeituraVolante:
@@ -45,7 +52,7 @@ class LeituraVolante:
 
     @property
     def validos(self) -> list[JogoVolante]:
-        return [j for j in self.jogos if not j.anulado]
+        return [j for j in self.jogos if j.dezenas and not j.anulado]
 
     @property
     def precisa_revisao(self) -> bool:
@@ -69,13 +76,11 @@ def interpretar_volante(
 
     for indice in range(1, jogos + 1):
         jogo = _jogo(campos, indice)
-        # Um quadro sem nenhuma marca é um jogo que a pessoa não fez.
-        if jogo.dezenas or jogo.duvidosas or jogo.avisos:
-            if jogo.dezenas and not jogo.anulado:
-                _conferir_quantidade(jogo, leitura.quantidade, minimo, maximo)
-            leitura.jogos.append(jogo)
+        if jogo.dezenas and not jogo.anulado:
+            _conferir_quantidade(jogo, leitura.quantidade, minimo, maximo)
+        leitura.jogos.append(jogo)
 
-    if any(j.dezenas for j in leitura.validos) and leitura.quantidade is None:
+    if leitura.validos and leitura.quantidade is None:
         leitura.avisos.append("A quantidade de números não está marcada no volante.")
     if leitura.surpresinha:
         leitura.avisos.append(
@@ -118,7 +123,12 @@ def _conferir_quantidade(
 def _escolha_unica(
     campos: Mapping[str, CampoMedido], nome: str, rotulo: str, leitura: LeituraVolante
 ) -> int | None:
-    campo = campos[nome]
+    campo = campos.get(nome)
+    if campo is None:
+        # O modelo não tem este campo: a Mega da Virada não tem Teimosinha.
+        return None
+    if campo.semelhanca < SEMELHANCA_MINIMA_CAMPO:
+        leitura.avisos.append(f"{rotulo}: área pouco nítida ou cortada na foto.")
     if campo.duvidosas:
         leitura.avisos.append(f"{rotulo}: há marca fraca em {_lista(campo.duvidosas)}.")
     if len(campo.marcadas) > 1:

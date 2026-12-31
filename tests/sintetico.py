@@ -8,10 +8,14 @@ from lottery_analyzer.visao.modelo import carregar_modelos
 TINTA = (90, 40, 50)
 
 
-def marcar(imagem, campo, valor, estilo="cheia", sorte=None):
+def modelo(codigo="mega-sena-comum"):
+    return next(m for m in carregar_modelos() if m.codigo == codigo)
+
+
+def marcar(imagem, campo, valor, estilo="cheia", sorte=None, codigo="mega-sena-comum"):
     """Desenha a marca de caneta como uma pessoa faria: fora do centro e irregular."""
     sorte = sorte or np.random.default_rng(0)
-    celula = carregar_modelos()[0].campos[campo]
+    celula = modelo(codigo).campos[campo]
     x, y = celula.centros[celula.valores.index(valor)] + sorte.normal(0, 2, 2)
     x, y = int(x), int(y)
     if estilo == "cheia":
@@ -27,17 +31,17 @@ def marcar(imagem, campo, valor, estilo="cheia", sorte=None):
         raise ValueError(estilo)
 
 
-def volante_vazio():
-    return cv2.cvtColor(carregar_modelos()[0].referencia, cv2.COLOR_GRAY2BGR)
+def volante_vazio(codigo="mega-sena-comum"):
+    return modelo(codigo).referencia.copy()
 
 
-def preencher(jogos, sorte, quantidade=None, estilo="cheia"):
-    imagem = volante_vazio()
+def preencher(jogos, sorte, quantidade=None, estilo="cheia", codigo="mega-sena-comum"):
+    imagem = volante_vazio(codigo)
     for indice, dezenas in enumerate(jogos, start=1):
         for dezena in dezenas:
-            marcar(imagem, f"jogo_{indice}", dezena, estilo, sorte)
+            marcar(imagem, f"jogo_{indice}", dezena, estilo, sorte, codigo)
     if quantidade:
-        marcar(imagem, "quantidade", quantidade, "cheia", sorte)
+        marcar(imagem, "quantidade", quantidade, "cheia", sorte, codigo)
     return imagem
 
 

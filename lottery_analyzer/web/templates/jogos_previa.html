@@ -5,6 +5,7 @@
 {% set validos = leitura.jogos|length %}
 {% set com_erro = leitura.erros|length %}
 <h1>Prévia dos jogos</h1>
+{% if origem == "gerado" %}<p>Jogos sorteados ao acaso. Toda combinação tem a mesma chance; o sistema não prevê sorteios.</p>{% endif %}
 <p>Nada foi salvo ainda. {{ validos }} {{ "jogo válido" if validos == 1 else "jogos válidos" }}{% if com_erro %} e {{ com_erro }} com erro{% endif %}.</p>
 {% if leitura.erros %}
 <h2>Erros</h2>

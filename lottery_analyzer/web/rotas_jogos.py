@@ -1,6 +1,7 @@
 """Rotas de jogos: entrada com prévia, consulta e conferência."""
 
 import hashlib
+from collections import defaultdict
 from typing import Annotated
 
 from fastapi import APIRouter, File, Form, HTTPException, Query, Request, UploadFile
@@ -9,13 +10,14 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..adaptadores.banco import Concurso, Lote
-from ..dominio.jogos import Leitura, interpretar_jogos, normalizar_texto
+from ..dominio.jogos import MAXIMO_GERADOS, Leitura, interpretar_jogos, normalizar_texto
 from ..dominio.resultado import ResultadoInvalido
 from ..servicos import jogos
 
 POR_PAGINA = 100
 LINHAS_NA_PREVIA = 200
 CONCURSOS_NA_LISTA = 300
+LOTES_NA_LISTA = 300
 MAXIMO_TEXTO = 1_000_000
 
 
@@ -69,7 +71,7 @@ def criar_rotas(SessaoDep, pagina, ir_para, loteria_padrao) -> APIRouter:
         sessao: SessaoDep,
         texto: Texto = "",
         nome: Nome = "",
-        origem: Annotated[str, Form(pattern="^(texto|arquivo|imagem)$")] = "texto",
+        origem: Annotated[str, Form(pattern="^(texto|arquivo|imagem|gerado)$")] = "texto",
         arquivo: Annotated[UploadFile | None, File()] = None,
     ):
         loteria = loteria_padrao(sessao)
@@ -94,13 +96,88 @@ def criar_rotas(SessaoDep, pagina, ir_para, loteria_padrao) -> APIRouter:
             )
         return mostrar_previa(request, texto, nome, origem, leitura)
 
+    @rotas.post("/do-volante")
+    def previa_do_volante(
+        request: Request,
+        sessao: SessaoDep,
+        dezena: Annotated[list[str], Form(max_length=2_000)] = [],  # noqa: B006
+        incluir: Annotated[list[str], Form(max_length=100)] = [],  # noqa: B006
+        nome: Nome = "",
+    ):
+        """Recebe a grade revisada: cada dezena chega como “volante-jogo-dezena”."""
+        quadros: dict[tuple[int, int], list[int]] = defaultdict(list)
+        for item in dezena:
+            partes = item.split("-")
+            if len(partes) != 3 or not all(p.isascii() and p.isdigit() for p in partes):
+                raise HTTPException(422)
+            volante, jogo, valor = (int(p) for p in partes)
+            if f"{volante}-{jogo}" in incluir:
+                quadros[volante, jogo].append(valor)
+        texto = "\n".join(
+            " ".join(f"{d:02d}" for d in sorted(quadros[chave])) for chave in sorted(quadros)
+        )
+        if not texto:
+            alerta = "Nenhum jogo foi incluído. Volte e marque as dezenas, ou digite os jogos aqui."
+            return pagina(
+                request,
+                "jogos_novo.html",
+                422,
+                loteria=loteria_padrao(sessao),
+                texto="",
+                nome=nome,
+                erro=alerta,
+            )
+        leitura = interpretar_jogos(texto, loteria_padrao(sessao).regras())
+        return mostrar_previa(request, texto, nome, "imagem", leitura)
+
+    def formulario_gerar(request: Request, sessao: Session, status: int = 200, **contexto):
+        return pagina(
+            request,
+            "jogos_gerar.html",
+            status,
+            loteria=loteria_padrao(sessao),
+            maximo=MAXIMO_GERADOS,
+            **contexto,
+        )
+
+    @rotas.get("/gerar")
+    def ver_gerador(request: Request, sessao: SessaoDep):
+        return formulario_gerar(request, sessao, dezenas="6", quantidade="1", evitar=True)
+
+    @rotas.post("/gerar")
+    def gerar(
+        request: Request,
+        sessao: SessaoDep,
+        dezenas: Annotated[str, Form(max_length=5)] = "",
+        quantidade: Annotated[str, Form(max_length=5)] = "",
+        evitar: Annotated[str, Form(max_length=5)] = "",
+    ):
+        loteria = loteria_padrao(sessao)
+        try:
+            if not all(v.isascii() and v.isdigit() for v in (dezenas, quantidade)):
+                raise ResultadoInvalido("Informe números inteiros.")
+            gerados = jogos.gerar(sessao, loteria, int(quantidade), int(dezenas), bool(evitar))
+        except ResultadoInvalido as erro:
+            return formulario_gerar(
+                request,
+                sessao,
+                422,
+                dezenas=dezenas,
+                quantidade=quantidade,
+                evitar=bool(evitar),
+                erro=str(erro),
+            )
+        texto = "\n".join(" ".join(f"{d:02d}" for d in jogo) for jogo in gerados)
+        leitura = interpretar_jogos(texto, loteria.regras())
+        return mostrar_previa(request, texto, "", "gerado", leitura)
+
     @rotas.post("/salvar")
     def salvar(
         request: Request,
         sessao: SessaoDep,
         texto: Texto = "",
         nome: Nome = "",
-        origem: Annotated[str, Form(pattern="^(texto|arquivo|imagem)$")] = "texto",
+        origem: Annotated[str, Form(pattern="^(texto|arquivo|imagem|gerado)$")] = "texto",
         assinatura: Annotated[str, Form(max_length=64)] = "",
     ):
         loteria = loteria_padrao(sessao)
@@ -129,6 +206,12 @@ def criar_rotas(SessaoDep, pagina, ir_para, loteria_padrao) -> APIRouter:
             lote=lote,
             jogos=jogos.listar_jogos(sessao, lote, p, POR_PAGINA),
             concursos=concursos,
+            outros=sessao.scalars(
+                select(Lote)
+                .where(Lote.loteria_id == lote.loteria_id, Lote.id != lote.id)
+                .order_by(Lote.id.desc())
+                .limit(LOTES_NA_LISTA)
+            ).all(),
             pagina=p,
             paginas=paginas(lote.quantidade),
         )
@@ -158,5 +241,19 @@ def criar_rotas(SessaoDep, pagina, ir_para, loteria_padrao) -> APIRouter:
             pagina=p,
             paginas=paginas(lote.quantidade),
         )
+
+    @rotas.get("/{lote_id}/comparar")
+    def comparar(
+        request: Request,
+        sessao: SessaoDep,
+        lote_id: Id,
+        com: Annotated[int, Query(ge=1, le=2**31)],
+    ):
+        a, b = buscar_lote(sessao, lote_id), buscar_lote(sessao, com)
+        try:
+            comparacao = jogos.comparar_lotes(sessao, a, b)
+        except ResultadoInvalido as erro:
+            return pagina(request, "erro.html", 422, mensagem=str(erro))
+        return pagina(request, "jogos_comparacao.html", a=a, b=b, comparacao=comparacao)
 
     return rotas

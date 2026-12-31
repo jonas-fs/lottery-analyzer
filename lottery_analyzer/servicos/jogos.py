@@ -8,7 +8,14 @@ from sqlalchemy import func, insert, select
 from sqlalchemy.orm import Session
 
 from ..adaptadores.banco import Concurso, Jogo, Lote, Loteria
-from ..dominio.jogos import Conferencia, JogoLido, conferir
+from ..dominio.jogos import (
+    Comparacao,
+    Conferencia,
+    JogoLido,
+    comparar_jogos,
+    conferir,
+    gerar_jogos,
+)
 from ..dominio.resultado import ResultadoInvalido
 
 MAXIMO_BYTES_ARQUIVO = 900_000
@@ -119,3 +126,24 @@ def conferir_lote(sessao: Session, lote: Lote, concurso: Concurso) -> ResumoConf
         jogos_por_faixa={nome: por_faixa[nome] for nome in regras.faixas.values()},
         combinacoes_por_faixa={nome: combinacoes[k] for k, nome in regras.faixas.items()},
     )
+
+
+def _dezenas_do_lote(sessao: Session, lote: Lote) -> list[tuple[int, ...]]:
+    consulta = select(Jogo.dezenas).where(Jogo.lote_id == lote.id)
+    return [tuple(dezenas) for dezenas in sessao.scalars(consulta)]
+
+
+def comparar_lotes(sessao: Session, a: Lote, b: Lote) -> Comparacao:
+    if a.loteria_id != b.loteria_id:
+        raise ResultadoInvalido("Os jogos são de loterias diferentes.")
+    return comparar_jogos(_dezenas_do_lote(sessao, a), _dezenas_do_lote(sessao, b))
+
+
+def gerar(
+    sessao: Session, loteria: Loteria, quantidade: int, dezenas: int, evitar_salvos: bool
+) -> list[tuple[int, ...]]:
+    salvos: set[tuple[int, ...]] = set()
+    if evitar_salvos:
+        consulta = select(Jogo.dezenas).join(Lote).where(Lote.loteria_id == loteria.id)
+        salvos = {tuple(d) for d in sessao.scalars(consulta)}
+    return gerar_jogos(quantidade, dezenas, loteria.regras(), salvos)

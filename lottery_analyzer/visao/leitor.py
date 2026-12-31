@@ -11,10 +11,12 @@ import numpy as np  # noqa: E402
 
 from .modelo import (  # noqa: E402
     LIMITE_TINTA,
+    LIMITE_TINTA_VERMELHO,
     Campo,
     ModeloVolante,
     carregar_modelos,
     criar_sift,
+    fracao_escura,
     realcar_impresso,
 )
 
@@ -23,11 +25,12 @@ MAXIMO_VOLANTES = 8
 MINIMO_CORRESPONDENCIAS = 40
 RAZAO_LOWE = 0.75
 TOLERANCIA_RANSAC = 5.0
-MEIA_CELULA = (17, 10)
+RAIO_REFINO = 60
+PONTOS_REFINO = 4000
 AJUSTE_MAXIMO = 16
 MEIO_BLOCO = (70, 35)
 MINIMO_BLOCOS = 40
-MARGEM_VIZINHANCA = 60
+COBERTURA_DE_OUTRA_COR = 0.3
 
 
 class FotoInvalida(ValueError):
@@ -43,8 +46,11 @@ class VolanteLocalizado:
     tinta: dict[str, np.ndarray]
     # Campo -> semelhança com o volante vazio na mesma área, de -1 a 1.
     semelhanca: dict[str, float]
-    # Pixels da foto por pixel da referência; abaixo de 1 a foto foi ampliada.
-    resolucao: float
+
+    @property
+    def nota(self) -> float:
+        """Semelhança média de todos os campos com o modelo."""
+        return sum(self.semelhanca.values()) / len(self.semelhanca)
 
 
 def abrir_foto(conteudo: bytes) -> np.ndarray:
@@ -81,7 +87,8 @@ def localizar_volantes(foto: np.ndarray) -> list[VolanteLocalizado]:
     achados: list[tuple[np.ndarray, VolanteLocalizado]] = []
     for modelo in carregar_modelos():
         origem, destino = _correspondencias(posicoes, descritores, modelo)
-        while len(origem) >= MINIMO_CORRESPONDENCIAS and len(achados) < MAXIMO_VOLANTES:
+        limite = len(achados) + MAXIMO_VOLANTES
+        while len(origem) >= MINIMO_CORRESPONDENCIAS and len(achados) < limite:
             matriz, dentro = cv2.findHomography(
                 destino, origem, cv2.RANSAC, TOLERANCIA_RANSAC, maxIters=5000
             )
@@ -89,24 +96,61 @@ def localizar_volantes(foto: np.ndarray) -> list[VolanteLocalizado]:
                 break
             contorno = cv2.perspectiveTransform(modelo.papel[None], matriz)[0]
             if _contorno_plausivel(contorno, foto.shape):
-                achados.append((contorno, _ler(foto, modelo, matriz, contorno)))
+                achados.append((contorno, _ler(foto, modelo, matriz)))
                 resto = [
                     cv2.pointPolygonTest(contorno, tuple(map(float, p)), False) < 0 for p in origem
                 ]
             else:
                 resto = ~dentro.ravel().astype(bool)
             origem, destino = origem[resto], destino[resto]
-    return [volante for _, volante in _ordenar(achados)]
+    return [volante for _, volante in _ordenar(_sem_sobreposicao(achados))]
+
+
+def _sem_sobreposicao(achados: list) -> list:
+    """Fica com o modelo mais parecido quando dois reconhecem o mesmo volante."""
+    escolhidos: list = []
+    for contorno, volante in sorted(achados, key=lambda a: -a[1].nota):
+        if not any(_mesmo_lugar(contorno, outro) for outro, _ in escolhidos):
+            escolhidos.append((contorno, volante))
+    return escolhidos
+
+
+def _mesmo_lugar(a: np.ndarray, b: np.ndarray) -> bool:
+    def contem(contorno: np.ndarray, outro: np.ndarray) -> bool:
+        x, y = map(float, outro.mean(axis=0))
+        return cv2.pointPolygonTest(contorno, (x, y), False) >= 0
+
+    return contem(a, b) or contem(b, a)
 
 
 def _correspondencias(
     posicoes: np.ndarray, descritores: np.ndarray, modelo: ModeloVolante
 ) -> tuple[np.ndarray, np.ndarray]:
-    pares = cv2.BFMatcher(cv2.NORM_L2).knnMatch(descritores, modelo.descritores, k=2)
-    bons = [p[0] for p in pares if len(p) == 2 and p[0].distance < RAZAO_LOWE * p[1].distance]
-    origem = np.float32([posicoes[m.queryIdx] for m in bons]).reshape(-1, 2)
-    destino = np.float32([modelo.pontos[m.trainIdx] for m in bons]).reshape(-1, 2)
+    vizinho, seguro = _vizinhos_seguros(descritores, modelo.descritores)
+    origem, destino = posicoes[seguro], modelo.pontos[vizinho[seguro]]
     return origem, destino
+
+
+def _vizinhos_seguros(a: np.ndarray, b: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Para cada descritor de `a`, o mais próximo em `b` e se ele é bem melhor que o segundo.
+
+    Faz o mesmo que o BFMatcher com a razão de Lowe, várias vezes mais rápido. Trabalha em
+    partes para não ocupar centenas de megabytes.
+    """
+    normas_b = (b**2).sum(axis=1)
+    vizinho = np.empty(len(a), dtype=np.int64)
+    seguro = np.empty(len(a), dtype=bool)
+    for inicio in range(0, len(a), 1000):
+        parte = a[inicio : inicio + 1000]
+        distancias = (parte**2).sum(axis=1)[:, None] + normas_b - 2 * (parte @ b.T)
+        linhas = np.arange(len(parte))
+        melhor = distancias.argmin(axis=1)
+        menor = distancias[linhas, melhor]
+        distancias[linhas, melhor] = np.inf
+        segundo = distancias.min(axis=1)
+        vizinho[inicio : inicio + 1000] = melhor
+        seguro[inicio : inicio + 1000] = menor < RAZAO_LOWE**2 * segundo
+    return vizinho, seguro
 
 
 def _contorno_plausivel(contorno: np.ndarray, formato: tuple[int, ...]) -> bool:
@@ -132,13 +176,16 @@ def _ordenar(achados: list) -> list:
     return [a for linha in linhas for a in sorted(linha, key=lambda a: a[0][:, 0].mean())]
 
 
-def _ler(
-    foto: np.ndarray, modelo: ModeloVolante, matriz: np.ndarray, contorno: np.ndarray
-) -> VolanteLocalizado:
-    altura, largura = modelo.referencia.shape
-    plana = cv2.warpPerspective(
-        foto, matriz, (largura, altura), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP
-    )
+def _ler(foto: np.ndarray, modelo: ModeloVolante, matriz: np.ndarray) -> VolanteLocalizado:
+    altura, largura = modelo.impresso.shape
+
+    def planificar(matriz: np.ndarray) -> np.ndarray:
+        return cv2.warpPerspective(
+            foto, matriz, (largura, altura), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP
+        )
+
+    matriz = matriz @ _refinar(planificar(matriz), modelo)
+    plana = planificar(matriz)
     imagem = _desfazer_ondulacao(plana, modelo)
     cinza = cv2.cvtColor(imagem, cv2.COLOR_BGR2GRAY)
     impresso = realcar_impresso(cinza)
@@ -150,17 +197,45 @@ def _ler(
         modelo=modelo,
         imagem=imagem,
         tinta={
-            nome: np.array([_medir_tinta(cinza, centro) for centro in campo.centros])
-            if inteiros[nome]
-            else np.zeros(len(campo.centros))
-            for nome, campo in modelo.campos.items()
+            nome: medida if inteiros[nome] else np.zeros_like(medida)
+            for nome, medida in _medir_campos(imagem, modelo).items()
         },
         semelhanca={
             nome: _semelhanca(impresso, modelo.impresso, campo) if inteiros[nome] else 0.0
             for nome, campo in modelo.campos.items()
         },
-        resolucao=float(np.sqrt(cv2.contourArea(contorno) / cv2.contourArea(modelo.papel))),
     )
+
+
+def _refinar(plana: np.ndarray, modelo: ModeloVolante) -> np.ndarray:
+    """Melhora a transformação, agora comparando só pontos que já estão próximos.
+
+    O volante repete textos, como os três quadros iguais. Na foto inteira, essas repetições
+    confundem a busca; com a posição aproximada, cada ponto tem um único par possível.
+    """
+    pontos, descritores = criar_sift(PONTOS_REFINO).detectAndCompute(
+        cv2.cvtColor(plana, cv2.COLOR_BGR2GRAY), None
+    )
+    if descritores is None:
+        return np.eye(3)
+    aqui = np.float32([p.pt for p in pontos])
+    la, descritores_la = modelo.pontos[:PONTOS_REFINO], modelo.descritores[:PONTOS_REFINO]
+    # Os descritores SIFT têm quase a mesma norma: o maior produto é o mais parecido.
+    produto = descritores @ descritores_la.T
+    longe = np.abs(aqui[:, :1] - la[:, 0]) > RAIO_REFINO
+    longe |= np.abs(aqui[:, 1:] - la[:, 1]) > RAIO_REFINO
+    produto[longe] = -1
+    melhor = produto.argmax(axis=1)
+    com_par = produto[np.arange(len(aqui)), melhor] >= 0
+    origem, destino = aqui[com_par], la[melhor[com_par]]
+    if len(origem) < MINIMO_CORRESPONDENCIAS:
+        return np.eye(3)
+    ajuste, dentro = cv2.findHomography(
+        destino, origem, cv2.RANSAC, TOLERANCIA_RANSAC, maxIters=5000
+    )
+    if ajuste is None or int(dentro.sum()) < MINIMO_CORRESPONDENCIAS:
+        return np.eye(3)
+    return ajuste
 
 
 def _desfazer_ondulacao(imagem: np.ndarray, modelo: ModeloVolante) -> np.ndarray:
@@ -169,7 +244,7 @@ def _desfazer_ondulacao(imagem: np.ndarray, modelo: ModeloVolante) -> np.ndarray
     Pequenos blocos do texto impresso são procurados em volta da posição prevista. Os
     deslocamentos encontrados definem uma superfície suave, que ignora blocos discrepantes.
     """
-    altura, largura = modelo.referencia.shape
+    altura, largura = modelo.impresso.shape
     impresso = realcar_impresso(cv2.cvtColor(imagem, cv2.COLOR_BGR2GRAY))
     centros, deslocamentos, pesos = _procurar_blocos(impresso, modelo)
     if len(centros) < MINIMO_BLOCOS:
@@ -253,12 +328,24 @@ def _semelhanca(impresso: np.ndarray, referencia: np.ndarray, campo: Campo) -> f
     return float(cv2.matchTemplate(a, b, cv2.TM_CCOEFF_NORMED)[0, 0])
 
 
-def _medir_tinta(cinza: np.ndarray, centro: np.ndarray) -> float:
-    """Fração de pixels bem mais escuros que o papel em volta da célula."""
-    x, y = np.rint(centro).astype(int)
-    mx, my = MEIA_CELULA
-    v = MARGEM_VIZINHANCA
-    celula = cinza[y - my : y + my + 1, x - mx : x + mx + 1]
-    vizinhanca = cinza[max(y - v, 0) : y + v, max(x - v, 0) : x + v]
-    papel = np.percentile(vizinhanca, 80)
-    return float((celula < LIMITE_TINTA * papel).mean())
+def _medir_campos(imagem: np.ndarray, modelo: ModeloVolante) -> dict[str, np.ndarray]:
+    """Fração de cada célula coberta de caneta, de 0 a 1.
+
+    A medida usa o canal vermelho, em que o texto impresso em vermelho quase some e a caneta
+    azul ou preta continua escura. O que resta do impresso é descontado, com a medida da
+    mesma célula no volante vazio.
+    """
+    # Um leve desfoque tira o ruído da câmera sem afetar marcas de caneta.
+    vermelho = cv2.GaussianBlur(imagem[..., 2], (0, 0), 1)
+    cinza = cv2.GaussianBlur(cv2.cvtColor(imagem, cv2.COLOR_BGR2GRAY), (0, 0), 1)
+    medidas = {}
+    for nome, campo in modelo.campos.items():
+        impresso = modelo.tinta_impressa[nome]
+        medida = np.array(
+            [fracao_escura(vermelho, c, LIMITE_TINTA_VERMELHO) for c in campo.centros]
+        )
+        medida = np.clip((medida - impresso) / (1 - impresso), 0, 1)
+        # Célula cheia, mas de caneta avermelhada: pede revisão em vez de passar por vazia.
+        cheia = np.array([fracao_escura(cinza, c, LIMITE_TINTA) for c in campo.centros]) > 0.5
+        medidas[nome] = np.where(cheia, np.maximum(medida, COBERTURA_DE_OUTRA_COR), medida)
+    return medidas

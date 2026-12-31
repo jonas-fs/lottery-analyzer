@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block titulo %}Gerar jogos{% endblock %}
+{% block conteudo %}
+<h1>Gerar jogos</h1>
+<p>Os jogos são sorteados ao acaso. Toda combinação tem a mesma chance; o sistema não prevê sorteios.</p>
+<form method="post" class="coluna">
+  <label for="dezenas">Dezenas por jogo</label>
+  <input id="dezenas" name="dezenas" type="number" min="{{ loteria.min_dezenas_jogo }}" max="{{ loteria.max_dezenas_jogo }}" required value="{{ dezenas }}">
+  <label for="quantidade">Quantidade de jogos</label>
+  <input id="quantidade" name="quantidade" type="number" min="1" max="{{ maximo }}" required value="{{ quantidade }}">
+  <label class="opcao"><input type="checkbox" name="evitar" value="1"{% if evitar %} checked{% endif %}> Não repetir jogos já salvos</label>
+  <div class="linha"><button>Gerar</button> <a href="/jogos">Cancelar</a></div>
+</form>
+{% endblock %}
