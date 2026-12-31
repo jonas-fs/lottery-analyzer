@@ -37,3 +37,19 @@ jobs:
         with:
           name: lottery-analyzer
           path: dist/*.zip
+
+  docker:
+    runs-on: ubuntu-latest
+    env:
+      USUARIO: teste
+      SENHA: "a b:c#1"
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d --build --wait --wait-timeout 180
+      - name: Acessar pelo endereço de rede da máquina, com e sem senha
+        run: |
+          url="http://$(hostname -I | cut -d' ' -f1):8080"
+          curl --fail --silent --show-error --retry 5 --retry-all-errors --user "$USUARIO:$SENHA" "$url/saude"
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' "$url/")" = 401
+      - if: failure()
+        run: docker compose logs

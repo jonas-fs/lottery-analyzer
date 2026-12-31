@@ -1,0 +1,31 @@
+# Uso: docker compose up -d --build
+# Instruções e opções em docs/docker.md.
+name: lottery-analyzer
+
+services:
+  app:
+    build: .
+    image: lottery-analyzer
+    restart: unless-stopped
+    volumes:
+      - dados:/dados
+    # Sem "ports": só o nginx alcança a aplicação.
+
+  nginx:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "${ENDERECO:-0.0.0.0}:${PORTA:-8080}:80"
+    environment:
+      USUARIO: ${USUARIO:-}
+      SENHA: ${SENHA:-}
+    volumes:
+      - ./deploy/docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./deploy/docker/senha.sh:/senha.sh:ro
+    command: ["sh", "-c", "sh /senha.sh && exec nginx -g 'daemon off;'"]
+
+volumes:
+  dados:

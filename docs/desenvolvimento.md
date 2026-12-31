@@ -51,12 +51,12 @@ Os testes não acessam a internet: a API da Caixa é simulada com o JSON real em
 
 ```sh
 python scripts/gerar_zip.py
-python scripts/testar_pacote.py dist/lottery-analyzer-0.4.0.zip
+python scripts/testar_pacote.py dist/lottery-analyzer-0.5.0.zip
 ```
 
 O primeiro comando cria o `.zip` em `dist/`. O segundo extrai o pacote em uma pasta temporária, instala, inicia e confere se responde. A versão vem de `lottery_analyzer/__init__.py`.
 
-O CI (`.github/workflows/ci.yml`) faz tudo isso em Linux e Windows a cada pull request, e guarda o `.zip` como artefato.
+O CI (`.github/workflows/ci.yml`) faz tudo isso em Linux e Windows a cada pull request, e guarda o `.zip` como artefato. Ele também inicia os contêineres e testa o acesso com senha.
 
 ## Estrutura
 
