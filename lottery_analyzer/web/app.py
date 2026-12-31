@@ -27,6 +27,7 @@ from ..dominio.resultado import (
     montar_resultado_manual,
 )
 from ..servicos import configuracoes, resultados
+from .rotas_jogos import criar_rotas
 
 # No Windows, o tipo de um arquivo vem do registro do sistema e pode estar errado.
 mimetypes.add_type("text/css", ".css")
@@ -47,6 +48,7 @@ AVISOS = {
         "As dezenas da Caixa eram diferentes das cadastradas. O resultado da Caixa passou a "
         "valer, e o anterior ficou no histórico.",
     ),
+    "jogos_salvos": ("ok", "Jogos salvos."),
     "configuracao_salva": ("ok", "Configurações salvas."),
 }
 
@@ -110,9 +112,9 @@ def criar_app(pasta_dados: Path, cliente: ClienteCaixa | None = None) -> FastAPI
             raise HTTPException(404)
         return concurso
 
-    def pagina(request: Request, nome: str, status: int = 200, **contexto) -> HTMLResponse:
+    def pagina(request: Request, modelo: str, status: int = 200, **contexto) -> HTMLResponse:
         contexto["aviso"] = AVISOS.get(request.query_params.get("aviso", ""))
-        return templates.TemplateResponse(request, nome, contexto, status_code=status)
+        return templates.TemplateResponse(request, modelo, contexto, status_code=status)
 
     def ir_para(caminho: str, aviso: str) -> RedirectResponse:
         return RedirectResponse(f"{caminho}?aviso={aviso}", status_code=303)
@@ -291,4 +293,5 @@ def criar_app(pasta_dados: Path, cliente: ClienteCaixa | None = None) -> FastAPI
             )
         return ir_para("/configuracoes", "configuracao_salva")
 
+    app.include_router(criar_rotas(Sessao, pagina, ir_para, loteria_padrao))
     return app

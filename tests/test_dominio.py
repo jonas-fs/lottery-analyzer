@@ -14,7 +14,8 @@ from lottery_analyzer.dominio.resultado import (
     separar_dezenas,
 )
 
-MEGA = RegrasLoteria("MEGA_SENA", "Mega-Sena", 1, 60, 6, "")
+FAIXAS = {6: "Sena", 5: "Quina", 4: "Quadra"}
+MEGA = RegrasLoteria("MEGA_SENA", "Mega-Sena", 1, 60, 6, 6, 20, FAIXAS, "")
 
 
 @given(

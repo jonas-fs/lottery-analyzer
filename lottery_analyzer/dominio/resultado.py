@@ -52,8 +52,7 @@ def separar_dezenas(texto: str) -> list[int]:
     return [int(p) for p in partes]
 
 
-def validar_dezenas(dezenas: Sequence[int], regras: RegrasLoteria) -> tuple[int, ...]:
-    """Devolve as dezenas em ordem crescente ou explica por que foram recusadas."""
+def recusar_fora_ou_repetidas(dezenas: Sequence[int], regras: RegrasLoteria) -> None:
     fora = [d for d in dezenas if not regras.menor_dezena <= d <= regras.maior_dezena]
     if fora:
         lista = ", ".join(f"{d:02d}" for d in fora)
@@ -64,6 +63,11 @@ def validar_dezenas(dezenas: Sequence[int], regras: RegrasLoteria) -> tuple[int,
     if repetidas:
         lista = ", ".join(f"{d:02d}" for d in repetidas)
         raise ResultadoInvalido(f"Dezena repetida: {lista}.")
+
+
+def validar_dezenas(dezenas: Sequence[int], regras: RegrasLoteria) -> tuple[int, ...]:
+    """Devolve as dezenas em ordem crescente ou explica por que foram recusadas."""
+    recusar_fora_ou_repetidas(dezenas, regras)
     if len(dezenas) != regras.dezenas_sorteadas:
         raise ResultadoInvalido(
             f"O resultado precisa de {regras.dezenas_sorteadas} dezenas; "

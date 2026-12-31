@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% import "_dezenas.html" as ui %}
+{% block titulo %}Jogos{% endblock %}
+{% block conteudo %}
+<h1>Jogos</h1>
+<p><a class="botao" href="/jogos/novo">Adicionar jogos</a></p>
+{% if lotes %}
+<div class="tabela">
+<table>
+  <thead><tr><th>Nome</th><th class="num">Jogos</th><th>Salvo em</th></tr></thead>
+  <tbody>{% for l in lotes %}<tr><td><a href="/jogos/{{ l.id }}">{{ l.nome }}</a></td><td class="num">{{ l.quantidade }}</td><td>{{ l.criado_em|momento }}</td></tr>{% endfor %}</tbody>
+</table>
+</div>
+{% else %}
+<p class="vazio">Nenhum jogo salvo ainda.</p>
+{% endif %}
+{{ ui.paginacao('/jogos?', pagina, paginas) }}
+{% endblock %}

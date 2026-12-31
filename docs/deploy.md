@@ -14,16 +14,16 @@ Não use `--host 0.0.0.0` em um servidor exposto à internet.
 
 ## Linux com systemd
 
-Exemplo para a versão 0.1.0. No Debian e no Ubuntu, instale antes `python3-venv` e `unzip`.
+Exemplo para a versão 0.2.0. No Debian e no Ubuntu, instale antes `python3-venv` e `unzip`.
 
 ```sh
 sudo useradd --system --home /var/lib/lottery-analyzer --shell /usr/sbin/nologin lottery
 sudo mkdir -p /opt/lottery-analyzer
-sudo unzip lottery-analyzer-0.1.0.zip -d /opt/lottery-analyzer
-cd /opt/lottery-analyzer/lottery-analyzer-0.1.0
+sudo unzip lottery-analyzer-0.2.0.zip -d /opt/lottery-analyzer
+cd /opt/lottery-analyzer/lottery-analyzer-0.2.0
 sudo python3 -m venv .venv
 sudo .venv/bin/pip install -r requirements.txt
-sudo ln -sfn /opt/lottery-analyzer/lottery-analyzer-0.1.0 /opt/lottery-analyzer/atual
+sudo ln -sfn /opt/lottery-analyzer/lottery-analyzer-0.2.0 /opt/lottery-analyzer/atual
 sudo cp deploy/lottery-analyzer.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now lottery-analyzer
@@ -89,6 +89,6 @@ O cabeçalho `Host` é necessário para a proteção contra formulários de outr
 | Sintoma | O que verificar |
 |---|---|
 | “Não foi possível conectar à Caixa” | Acesso do servidor a `servicebus2.caixa.gov.br` na porta 443 |
-| “A Caixa respondeu com o erro 403” | A Caixa pode estar bloqueando o endereço do servidor. Cadastre o resultado manualmente |
+| “A Caixa respondeu com o erro 403” | A Caixa recusou o endereço do servidor, o que pode ocorrer em servidores fora do Brasil. Cadastre o resultado manualmente |
 | “Requisição de outra origem recusada” | O proxy precisa repassar o `Host` original |
 | Porta em uso | Inicie com outra `--porta` |

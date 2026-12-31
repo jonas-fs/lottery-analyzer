@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% import "_dezenas.html" as ui %}
+{% block titulo %}Conferência{% endblock %}
+{% block conteudo %}
+<h1>{{ lote.nome }}: {{ ui.titulo(c)|lower }}</h1>
+{% if not c.vigente %}<p class="aviso alerta">Este resultado foi substituído por uma versão mais nova. <a href="/resultados/{{ c.id }}">Ver o resultado</a></p>{% endif %}
+<p>Dezenas sorteadas em {{ c.data|data }}:</p>
+{{ ui.bolas(c.dezenas) }}
+<dl class="resumo">
+  {% for nome, quantidade in resumo.jogos_por_faixa.items() %}
+  <div><dt>{{ "jogo" if quantidade == 1 else "jogos" }} com {{ nome|lower }}</dt><dd>{{ quantidade }}</dd></div>
+  {% endfor %}
+</dl>
+{% if resumo.combinacoes_por_faixa.values()|sum %}
+<p>Apostas simples premiadas dentro desses jogos: {% for nome, quantidade in resumo.combinacoes_por_faixa.items() if quantidade %}{{ quantidade }} de {{ nome|lower }}{% if not loop.last %}, {% endif %}{% endfor %}.</p>
+{% else %}
+<p>Nenhum jogo premiado neste concurso.</p>
+{% endif %}
+<div class="tabela jogos">
+<table>
+  <thead><tr><th>Nº</th><th>Dezenas</th><th class="num">Acertos</th><th>Faixa</th><th>Apostas premiadas</th></tr></thead>
+  <tbody>
+  {% for j in jogos %}
+    <tr>
+      <td data-rotulo="Jogo">{{ j.posicao }}</td>
+      <td>{{ ui.jogo(j.dezenas, j.conferencia.acertadas) }}</td>
+      <td class="num" data-rotulo="Acertos">{{ j.conferencia.acertadas|length }}</td>
+      <td data-rotulo="Faixa">{{ j.conferencia.faixa or "" }}</td>
+      <td data-rotulo="Apostas premiadas">{% for k, quantidade in j.conferencia.combinacoes.items() %}{{ quantidade }} de {{ faixas[k]|lower }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{{ ui.paginacao('/jogos/%d/conferir?concurso=%d&'|format(lote.id, c.id), pagina, paginas) }}
+<p><a href="/jogos/{{ lote.id }}">Voltar aos jogos</a></p>
+{% endblock %}

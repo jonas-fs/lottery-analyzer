@@ -54,6 +54,12 @@ class Loteria(Base):
             menor_dezena=self.menor_dezena,
             maior_dezena=self.maior_dezena,
             dezenas_sorteadas=self.dezenas_sorteadas,
+            min_dezenas_jogo=self.min_dezenas_jogo,
+            max_dezenas_jogo=self.max_dezenas_jogo,
+            faixas={
+                int(acertos): nome
+                for acertos, nome in sorted(self.faixas.items(), key=lambda f: -int(f[0]))
+            },
             url_api=self.url_api,
         )
 
@@ -93,6 +99,31 @@ class Concurso(Base):
 
     loteria: Mapped[Loteria] = relationship()
     anterior: Mapped["Concurso | None"] = relationship(remote_side=[id])
+
+
+class Lote(Base):
+    """Jogos salvos juntos, a partir de um mesmo texto ou arquivo."""
+
+    __tablename__ = "lote"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    loteria_id: Mapped[int] = mapped_column(ForeignKey("loteria.id"))
+    nome: Mapped[str]
+    origem: Mapped[str]
+    quantidade: Mapped[int]
+    criado_em: Mapped[datetime] = mapped_column(default=agora)
+
+    loteria: Mapped[Loteria] = relationship()
+
+
+class Jogo(Base):
+    __tablename__ = "jogo"
+    __table_args__ = (Index("uq_jogo_lote_posicao", "lote_id", "posicao", unique=True),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    lote_id: Mapped[int] = mapped_column(ForeignKey("lote.id"))
+    posicao: Mapped[int]
+    dezenas: Mapped[list[int]] = mapped_column(JSON)
 
 
 class Configuracao(Base):

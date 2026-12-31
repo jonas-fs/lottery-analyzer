@@ -41,12 +41,29 @@ th, td { text-align: left; padding: .6rem .5rem; border-bottom: 1px solid var(--
 dl { display: grid; grid-template-columns: minmax(8rem, max-content) 1fr; gap: .4rem 1.5rem; margin: 1.25rem 0; }
 dt { color: var(--suave); }
 dd { margin: 0; }
+textarea { font: 1rem/1.5 ui-monospace, monospace; width: 100%; min-height: 12rem; padding: .6rem; border: 1px solid var(--borda); border-radius: 6px; background: var(--painel); color: inherit; }
+select { font: inherit; padding: .5rem .6rem; border: 1px solid var(--borda); border-radius: 6px; background: var(--painel); color: inherit; max-width: 100%; }
+.larga { max-width: none; }
+.jogo { flex-wrap: wrap; }
+.jogo li { background: transparent; color: var(--texto); border: 1px solid var(--borda); font-weight: 400; }
+.jogo li.acerto { background: var(--verde); color: var(--sobre-verde); border-color: var(--verde); font-weight: 700; }
+.jogos td { white-space: normal; }
+.resumo { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; margin: 1.25rem 0; }
+.resumo div { display: flex; flex-direction: column-reverse; }
+.resumo dd { font-size: 1.6rem; font-weight: 700; line-height: 1.2; }
 .quebra { overflow-wrap: anywhere; }
 .paginas { display: flex; gap: 1rem; margin-top: 1rem; }
-.tabela + .linha { margin-top: 1.25rem; }
+.tabela + .linha, .tabela + form { margin-top: 1.25rem; }
 @media (max-width: 30rem) {
   .resultados th:last-child, .resultados td:last-child { display: none; }
   .resultados th, .resultados td { padding-inline: .2rem; }
   .resultados .dezenas { gap: .15rem; }
   .resultados .dezenas li { width: 1.65rem; height: 1.65rem; font-size: .8rem; }
+  /* Tabelas de jogos viram uma lista, para as dezenas caberem na largura. */
+  .jogos thead { display: none; }
+  .jogos table, .jogos tbody, .jogos tr, .jogos td { display: block; text-align: left; }
+  .jogos tr { padding: .6rem 0; border-bottom: 1px solid var(--borda); }
+  .jogos td { padding: .15rem 0; border: 0; }
+  .jogos td:empty { display: none; }
+  .jogos td[data-rotulo]::before { content: attr(data-rotulo) ": "; color: var(--suave); }
 }
