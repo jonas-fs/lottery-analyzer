@@ -9,7 +9,6 @@ from sqlalchemy.orm import Session
 
 from lottery_analyzer.adaptadores.banco import Loteria, criar_engine, migrar
 from lottery_analyzer.adaptadores.cliente_caixa import ClienteCaixa
-from lottery_analyzer.dominio.loteria import RegrasLoteria
 from lottery_analyzer.web.app import criar_app
 
 FIXTURE = Path(__file__).parent / "fixtures" / "mega_sena_3099.json"
@@ -46,11 +45,6 @@ def caixa(dados_caixa) -> CaixaFalsa:
     falsa = CaixaFalsa()
     falsa.respostas = [dados_caixa]
     return falsa
-
-
-@pytest.fixture
-def mega() -> RegrasLoteria:
-    return RegrasLoteria("MEGA_SENA", "Mega-Sena", 1, 60, 6, "https://caixa.test/megasena")
 
 
 @pytest.fixture

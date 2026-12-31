@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% import "_dezenas.html" as ui %}
+{% block titulo %}Prévia dos jogos{% endblock %}
+{% block conteudo %}
+{% set validos = leitura.jogos|length %}
+{% set com_erro = leitura.erros|length %}
+<h1>Prévia dos jogos</h1>
+<p>Nada foi salvo ainda. {{ validos }} {{ "jogo válido" if validos == 1 else "jogos válidos" }}{% if com_erro %} e {{ com_erro }} com erro{% endif %}.</p>
+{% if leitura.erros %}
+<h2>Erros</h2>
+<div class="tabela jogos">
+<table>
+  <thead><tr><th>Linha</th><th>Texto</th><th>Motivo</th></tr></thead>
+  <tbody>{% for e in leitura.erros[:limite] %}<tr><td data-rotulo="Linha">{{ e.linha }}</td><td class="quebra">{{ e.texto }}</td><td>{{ e.motivo }}</td></tr>{% endfor %}</tbody>
+</table>
+</div>
+{% if com_erro > limite %}<p class="ajuda">Mostrando os primeiros {{ limite }} erros.</p>{% endif %}
+{% endif %}
+<form method="post" action="/jogos/salvar" class="coluna larga">
+  <label for="texto">Texto dos jogos</label>
+  <textarea id="texto" name="texto" spellcheck="false">
+{{ texto }}</textarea>
+  <label for="nome">Nome (opcional)</label>
+  <input id="nome" name="nome" maxlength="80" value="{{ nome }}">
+  <input type="hidden" name="origem" value="{{ origem }}">
+  <input type="hidden" name="assinatura" value="{{ assinatura }}">
+  <div class="linha">
+    {% if validos and not com_erro %}<button>Salvar {{ validos }} {{ "jogo" if validos == 1 else "jogos" }}</button>{% endif %}
+    <button class="secundario" formaction="/jogos/previa">Atualizar prévia</button>
+    <a href="/jogos">Cancelar</a>
+  </div>
+</form>
+{% if leitura.jogos %}
+<h2>Jogos válidos</h2>
+<div class="tabela jogos">
+<table>
+  <thead><tr><th>Linha</th><th>Dezenas</th><th class="num">Quantidade</th></tr></thead>
+  <tbody>{% for j in leitura.jogos[:limite] %}<tr><td data-rotulo="Linha">{{ j.linha }}</td><td>{{ ui.jogo(j.dezenas) }}{% if j.repetido %}<span class="ajuda">Jogo repetido nesta lista</span>{% endif %}</td><td class="num" data-rotulo="Quantidade">{{ j.dezenas|length }}</td></tr>{% endfor %}</tbody>
+</table>
+</div>
+{% if validos > limite %}<p class="ajuda">Mostrando os primeiros {{ limite }} jogos.</p>{% endif %}
+{% endif %}
+{% endblock %}

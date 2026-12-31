@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% import "_dezenas.html" as ui %}
+{% block titulo %}{{ lote.nome }}{% endblock %}
+{% block conteudo %}
+<h1>{{ lote.nome }}</h1>
+<p>{{ lote.loteria.nome }}, {{ lote.quantidade }} {{ "jogo" if lote.quantidade == 1 else "jogos" }}, salvo em {{ lote.criado_em|momento }}</p>
+{% if concursos %}
+<form method="get" action="/jogos/{{ lote.id }}/conferir">
+  <label for="concurso">Conferir com</label>
+  <div class="linha">
+    <select id="concurso" name="concurso">{% for c in concursos %}<option value="{{ c.id }}">{{ ui.titulo(c) }}, {{ c.data|data }}</option>{% endfor %}</select>
+    <button>Conferir</button>
+  </div>
+</form>
+{% else %}
+<p class="aviso">Para conferir, primeiro <a href="/">importe ou cadastre um resultado</a>.</p>
+{% endif %}
+<h2>Jogos</h2>
+<div class="tabela jogos">
+<table>
+  <thead><tr><th>Nº</th><th>Dezenas</th></tr></thead>
+  <tbody>{% for j in jogos %}<tr><td data-rotulo="Jogo">{{ j.posicao }}</td><td>{{ ui.jogo(j.dezenas) }}</td></tr>{% endfor %}</tbody>
+</table>
+</div>
+{{ ui.paginacao('/jogos/%d?'|format(lote.id), pagina, paginas) }}
+{% endblock %}

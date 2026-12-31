@@ -1,3 +1,9 @@
 {% macro bolas(dezenas) %}<ul class="dezenas" aria-label="Dezenas">{% for d in dezenas %}<li>{{ "%02d"|format(d) }}</li>{% endfor %}</ul>{% endmacro %}
 {% macro origem(c) %}{{ "Caixa" if c.origem == "api" else "Manual" }}{% endmacro %}
 {% macro titulo(c) %}{{ "Concurso %d"|format(c.numero) if c.numero else "Resultado sem número" }}{% endmacro %}
+{% macro jogo(dezenas, acertadas=()) %}<ul class="dezenas jogo" aria-label="Dezenas">{% for d in dezenas %}<li{% if d in acertadas %} class="acerto"{% endif %}>{{ "%02d"|format(d) }}</li>{% endfor %}</ul>{% endmacro %}
+{% macro paginacao(base, pagina, paginas) %}{% if paginas > 1 %}<nav class="paginas" aria-label="Páginas">
+  {% if pagina > 1 %}<a href="{{ base }}p={{ pagina - 1 }}">Anterior</a>{% endif %}
+  <span>Página {{ pagina }} de {{ paginas }}</span>
+  {% if pagina < paginas %}<a href="{{ base }}p={{ pagina + 1 }}">Próxima</a>{% endif %}
+</nav>{% endif %}{% endmacro %}

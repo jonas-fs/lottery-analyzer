@@ -19,8 +19,10 @@ Registro das escolhas do projeto e dos motivos. Uma decisão que mudar ganha uma
 | 6 a 15 dezenas por volante (RF11) | 6 a 15 dezenas por jogo do volante | Cada volante tem até 3 jogos |
 | Meta de 98% de acerto por célula | Nenhuma dezena errada aceita sem pedido de revisão | Com 180 células nos 3 jogos, 98% por célula deixaria só uns 3% dos volantes sem erro |
 | OCR com Tesseract | Sem OCR | O volante tem posições fixas; basta alinhar a foto e medir a tinta |
-| HTMX desde o início | HTMX a partir da etapa 2, se a prévia dos jogos precisar | As telas da etapa 1 são formulários simples |
-| Playwright desde a base | Testes de tela pelo cliente HTTP na etapa 1 | Ainda não há comportamento que dependa do navegador |
+| HTMX desde o início | Sem HTMX até a etapa 2 | A prévia dos jogos funciona com formulários simples, sem JavaScript |
+| Playwright desde a base | Testes de tela pelo cliente HTTP até a etapa 2 | Ainda não há comportamento que dependa do navegador. A revisão de volantes deve mudar isso |
+| Dezenas de cada jogo na tabela `jogo_dezena` | Lista em uma coluna da tabela `jogo` | A conferência lê o jogo inteiro, e uma linha por jogo é mais simples e rápida |
+| Conferências gravadas na tabela `conferencia` | Conferência calculada na hora | Jogos e resultados não mudam, então o cálculo sempre dá o mesmo resultado |
 
 ## Técnicas da etapa 1
 
@@ -41,3 +43,13 @@ Registro das escolhas do projeto e dos motivos. Uma decisão que mudar ganha uma
 **Pasta de dados fora do banco.** O caminho do banco é uma opção de linha de comando (`--dados`), porque não pode ser lido do próprio banco.
 
 **Proteção contra formulários de outros sites (CSRF).** O servidor confere a origem informada pelo navegador, sem precisar de sessão nem de token.
+
+## Técnicas da etapa 2
+
+**Só se salva o que foi visto na prévia.** Se o texto mudar depois da prévia, o sistema mostra uma nova prévia em vez de salvar. Com algum erro na lista, nada é salvo, para que um jogo não seja perdido sem aviso.
+
+**Traço entre duas dezenas é recusado quando parece intervalo.** Vale também no meio de um jogo, como em `01-10 15 20 30 40`, que de outra forma seria aceito com dezenas talvez erradas. Dezenas seguidas, como `01-02`, são aceitas, porque as duas leituras dão no mesmo.
+
+**Jogos repetidos são aceitos, com aviso.** Apostar o mesmo jogo duas vezes é válido.
+
+**A contagem de apostas premiadas usa a fórmula da especificação.** Os testes a comparam com a contagem uma a uma.

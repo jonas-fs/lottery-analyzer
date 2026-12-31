@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block titulo %}Adicionar jogos{% endblock %}
+{% block conteudo %}
+<h1>Adicionar jogos</h1>
+<form method="post" action="/jogos/previa" enctype="multipart/form-data" class="coluna larga">
+  <label for="texto">Digite ou cole os jogos</label>
+  <textarea id="texto" name="texto" spellcheck="false" aria-describedby="ajuda-texto" autofocus>
+{{ texto }}</textarea>
+  <p class="ajuda" id="ajuda-texto">Um jogo por linha, ou separados por ponto e vírgula. Separe as dezenas por espaço, vírgula, traço ou tabulação. Cada jogo tem de {{ loteria.min_dezenas_jogo }} a {{ loteria.max_dezenas_jogo }} dezenas.</p>
+  <label for="arquivo">Ou envie um arquivo .txt ou .csv</label>
+  <input id="arquivo" name="arquivo" type="file" accept=".txt,.csv,text/plain,text/csv">
+  <label for="nome">Nome (opcional)</label>
+  <input id="nome" name="nome" maxlength="80" value="{{ nome }}" placeholder="Bolão da família">
+  <div class="linha"><button>Ver prévia</button> <a href="/jogos">Cancelar</a></div>
+</form>
+{% endblock %}

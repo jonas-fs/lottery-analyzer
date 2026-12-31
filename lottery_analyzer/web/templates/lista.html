@@ -34,11 +34,5 @@
 {% else %}
 <p class="vazio">Nenhum resultado cadastrado ainda.</p>
 {% endif %}
-{% if paginas > 1 %}
-<nav class="paginas" aria-label="Páginas">
-  {% if pagina > 1 %}<a href="/?p={{ pagina - 1 }}">Anterior</a>{% endif %}
-  <span>Página {{ pagina }} de {{ paginas }}</span>
-  {% if pagina < paginas %}<a href="/?p={{ pagina + 1 }}">Próxima</a>{% endif %}
-</nav>
-{% endif %}
+{{ ui.paginacao('/?', pagina, paginas) }}
 {% endblock %}
