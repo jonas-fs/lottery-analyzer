@@ -28,6 +28,7 @@ from ..dominio.resultado import (
 )
 from ..servicos import configuracoes, resultados
 from .rotas_jogos import criar_rotas
+from .rotas_volantes import criar_rotas_volantes
 
 # No Windows, o tipo de um arquivo vem do registro do sistema e pode estar errado.
 mimetypes.add_type("text/css", ".css")
@@ -142,7 +143,8 @@ def criar_app(pasta_dados: Path, cliente: ClienteCaixa | None = None) -> FastAPI
             return PlainTextResponse("Requisição de outra origem recusada.", status_code=403)
         resposta = await seguir(request)
         resposta.headers["Content-Security-Policy"] = (
-            "default-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'"
+            "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; "
+            "form-action 'self'; base-uri 'none'"
         )
         resposta.headers["X-Content-Type-Options"] = "nosniff"
         resposta.headers["Referrer-Policy"] = "same-origin"
@@ -294,4 +296,5 @@ def criar_app(pasta_dados: Path, cliente: ClienteCaixa | None = None) -> FastAPI
         return ir_para("/configuracoes", "configuracao_salva")
 
     app.include_router(criar_rotas(Sessao, pagina, ir_para, loteria_padrao))
+    app.include_router(criar_rotas_volantes(Sessao, pagina, loteria_padrao))
     return app

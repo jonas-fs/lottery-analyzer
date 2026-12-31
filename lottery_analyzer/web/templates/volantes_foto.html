@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titulo %}Ler volante{% endblock %}
+{% block conteudo %}
+<h1>Ler volante por foto</h1>
+<form method="post" action="/volantes" enctype="multipart/form-data" class="coluna larga">
+  <label for="foto">Foto do volante preenchido</label>
+  <input id="foto" name="foto" type="file" accept="image/jpeg,image/png" required aria-describedby="ajuda-foto">
+  <p class="ajuda" id="ajuda-foto">JPEG ou PNG, de até 20 MB. A foto pode ter mais de um volante. Deixe cada um inteiro e plano, sem sombra forte nem reflexo. Por enquanto, só o volante comum da Mega-Sena é reconhecido.</p>
+  <div class="linha"><button>Ler foto</button></div>
+</form>
+<p>A foto é lida neste computador e não fica guardada.</p>
+{% endblock %}

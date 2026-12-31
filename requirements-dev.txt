@@ -60,6 +60,12 @@ markupsafe==3.0.4
     #   -r requirements.txt
     #   jinja2
     #   mako
+numpy==2.6.0
+    # via
+    #   -r requirements.txt
+    #   opencv-python-headless
+opencv-python-headless==5.1.0.95
+    # via -r requirements.txt
 opentelemetry-api==1.46.2
     # via
     #   -r requirements.txt
