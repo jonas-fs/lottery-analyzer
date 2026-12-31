@@ -1,0 +1,1 @@
+A proposta é um monolito em Python 3.12 com FastAPI, SQLite e interface server-side com Jinja2 e HTMX, com OpenCV para leitura de volantes. Essa combinação roda nativamente em Linux e Windows, tem boas bibliotecas de processamento de imagem e permite testes automatizados em todas as camadas.
